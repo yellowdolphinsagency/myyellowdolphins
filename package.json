@@ -1,0 +1,8 @@
+{
+  "name": "my-yellowdolphins-app",
+  "version": "0.10.0",
+  "private": true,
+  "description": "Shared front-end bundle for my.YellowDolphins (yellowdolphins.io/app).",
+  "scripts": { "build": "node build.js" },
+  "devDependencies": { "terser": "^5.31.0" }
+}

@@ -1,0 +1,17 @@
+// v0.10.0: one shared bundle on jsDelivr; pages keep meta+css in head and a script tag in the footer
+const {minify}=require('terser');const fs=require('fs');const crypto=require('crypto');const P=__dirname+'/src/';
+const REPO=process.env.REPO||'yellowdolphinsgit/my-yellowdolphins-app';
+const app=fs.readFileSync(P+'app.js','utf8');const VER=(/var VER='(v[\d.]+)'/.exec(app)||[])[1];if(!VER)throw 'no VER';
+const css=fs.readFileSync(P+'style.html','utf8').replace(/<style>([\s\S]*?)<\/style>/,(a,c)=>'<style>'+c.replace(/\n+/g,'').replace(/\s*([{};:,>])\s*/g,'$1')+'</style>');
+const meta=fs.readFileSync(P+'meta.html','utf8').trim();
+const mo={compress:{passes:2},mangle:true,format:{ascii_only:true}};
+(async()=>{fs.mkdirSync(__dirname+'/dist',{recursive:true});fs.mkdirSync(__dirname+'/out2',{recursive:true});
+ let js='';for(const f of ['ydr.js','yda.js','ydu.js'])js+=(await minify(fs.readFileSync(P+f,'utf8'),mo)).code;
+ js+=(await minify(app,mo)).code;js='/*! my.YellowDolphins '+VER+' */'+js;
+ fs.writeFileSync(__dirname+'/dist/app.min.js',js);
+ const sri='sha384-'+crypto.createHash('sha384').update(js).digest('base64');
+ const src=`https://cdn.jsdelivr.net/gh/${REPO}@${VER}/dist/app.min.js`;
+ const foot=`<script src="${src}" integrity="${sri}" crossorigin="anonymous"></script>`;
+ const head=meta+'\n'+css;
+ for(const pg of ['home','results','files','assets','from-you','approve','requests','me']){fs.writeFileSync(__dirname+'/out2/'+pg+'.head.html',head);fs.writeFileSync(__dirname+'/out2/'+pg+'.foot.html',foot)}
+ console.log('bundle',js.length,'bytes, gzip',require('zlib').gzipSync(js).length,'| head',head.length,'| foot',foot.length,'\n',src,'\n',sri)})();
