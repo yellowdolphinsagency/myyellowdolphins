@@ -9,11 +9,11 @@ const mo={compress:{passes:2},mangle:true,format:{ascii_only:true}};
  let js='';for(const f of ['ydr.js','yda.js','ydu.js'])js+=(await minify(fs.readFileSync(P+f,'utf8'),mo)).code;
  js+=(await minify(app,mo)).code;
  const cssTxt=css.replace(/^<style>|<\/style>$/g,'');
- js='(function(){if(document.getElementById("ap-css"))return;var s=document.createElement("style");s.id="ap-css";s.textContent='+JSON.stringify(cssTxt)+';document.head.appendChild(s)})();'+js;js='/*! my.YellowDolphins '+VER+' */'+js;
+ js='(function(){var o=document.getElementById("yd-oops");if(o)o.remove();if(document.getElementById("ap-css"))return;var s=document.createElement("style");s.id="ap-css";s.textContent='+JSON.stringify(cssTxt)+';document.head.appendChild(s)})();'+js;js='/*! my.YellowDolphins '+VER+' */'+js;
  fs.writeFileSync(__dirname+'/dist/app.min.js',js);
  const sri='sha384-'+crypto.createHash('sha384').update(js).digest('base64');
  const src=`https://cdn.jsdelivr.net/gh/${REPO}@${process.env.REF||VER}/dist/app.min.js`;
- const foot=`<script src="${src}" integrity="${sri}" crossorigin="anonymous"></script>`;
- const head=meta+'\n<style>body{margin:0;background:#F4F5F7}</style>';
+const foot=fs.readFileSync(__dirname+'/oops/oops.html','utf8').trim()+'\n'+`<script src="${src}" integrity="${sri}" crossorigin="anonymous"></script>`;
+ const head=meta+'\n'+fs.readFileSync(__dirname+'/oops/oops.css','utf8').trim();
  for(const pg of ['home','results','files','assets','from-you','approve','requests','me']){fs.writeFileSync(__dirname+'/out2/'+pg+'.head.html',head);fs.writeFileSync(__dirname+'/out2/'+pg+'.foot.html',foot)}
  console.log('bundle',js.length,'bytes, gzip',require('zlib').gzipSync(js).length,'| head',head.length,'| foot',foot.length,'\n',src,'\n',sri)})();
