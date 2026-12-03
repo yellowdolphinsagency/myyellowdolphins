@@ -1,11 +1,11 @@
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
-var VER='v0.12.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
+var VER='v0.13.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var PAGE=(/^\/app\/([a-z-]{2,12})/.exec(location.pathname)||[])[1]||'home';
 var OLD=(location.hash||'').slice(1);if(PAGE=='home'&&/^(results|files|approve|requests|company|team|me|more)$/.test(OLD)){location.replace(/^(company|team)$/.test(OLD)?'/app/me#'+OLD:OLD=='more'?'/app/me':'/app/'+OLD);return}
 if(PAGE=='company'||PAGE=='team'){location.replace('/app/me#'+PAGE);return}
-function toLogin(m){try{['me','ov','p','apn','use','gp','aw'].forEach(cdel);if(PAGE!='home'||location.hash.length>1)sessionStorage.setItem('yd-app-next',location.pathname+location.hash);sessionStorage.removeItem(SK);if(m)sessionStorage.setItem('yd-app-msg',m)}catch(_){}location.replace('/app/login')}
+function toLogin(m){try{['me','ov','p','apn','use','gp','aw','aph'].forEach(cdel);if(PAGE!='home'||location.hash.length>1)sessionStorage.setItem('yd-app-next',location.pathname+location.hash);sessionStorage.removeItem(SK);if(m)sessionStorage.setItem('yd-app-msg',m)}catch(_){}location.replace('/app/login')}
 function cget(k,ttl){try{var x=JSON.parse(sessionStorage.getItem('yd-c-'+k)||'null');if(x&&Date.now()-x.t<ttl)return x.v}catch(_){}return null}
 function cset(k,v){try{sessionStorage.setItem('yd-c-'+k,JSON.stringify({t:Date.now(),v:v}))}catch(_){}}
 function cdel(k){try{sessionStorage.removeItem('yd-c-'+k)}catch(_){}}
@@ -167,11 +167,13 @@ function hotCard(list,upd){var c=card('ap-hot');c.append(e('h2','ap-h2','Hottest
   bd.append(pc,sg);r.append(bd);c.append(r)});
  return c}
 function ovData(){OV=OV||cget('ov',6e5);return OV?Promise.resolve(OV):post({a:'ov',s:S},OHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}if(!j.ok)throw 0;OV=j;delete j._st;cset('ov',j);return j})}
+function histData(){var c=cget('aph',3e5);return c?Promise.resolve(c):post({a:'aph',s:S},UHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}if(!j.ok)throw 0;delete j._st;cset('aph',j);return j})}
+function teamData(){var c=cget('p',3e5)||P;return c?Promise.resolve(c):pcall({a:'pget'}).then(function(j){if(j&&j.ok){delete j._st;cset('p',j);P=j}return j})}
 function useData(){var c=cget('use',6e5);return c?Promise.resolve(c):post({a:'use',s:S},UHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}if(!j.ok)throw 0;delete j._st;cset('use',j);return j})}
 function isOA(){return /(^|,)oa(,|$)/.test(ME&&ME.me&&ME.me.roles||'')}
-var RX=window.YDR?window.YDR({e:e,card:card,head:head,V:V,MON:MON,nf:nf,eur:eur,day:day,ovData:ovData,useData:useData,isOA:isOA}):null;
+var RX=window.YDR?window.YDR({e:e,card:card,head:head,V:V,MON:MON,nf:nf,eur:eur,day:day,ovData:ovData,useData:useData,isOA:isOA,histData:histData,teamData:teamData}):null;
 function fromMon(a,b,c){return RX?RX.fromMon(a,b,c):null}function kpiCard(a,b){return RX.kpiCard(a,b)}function funnelCard(a,b){return RX.funnelCard(a,b)}
-var APN=null;function acall(b){return post(Object.assign({s:S},b),AHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}return j})}
+var APN=null;function acall(b){if(b.a=='apd')cdel('aph');return post(Object.assign({s:S},b),AHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}return j})}
 function media(id){return post({s:S,id:id},'https://hook.eu1.make.com/6lqb1nmbuziabtwv67titbbf4ktxtiev').then(function(r){if(r.status==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}var t=r.headers.get('Content-Type')||'';if(!r.ok)throw r.status;if(!/^(video|image|audio)\/|pdf/.test(t))throw 0;return r.blob()})}
 var UP=window.YDU?window.YDU({e:e,card:card,post:post,json:json,S:S,toLogin:toLogin}):null;
 var AX=window.YDA?window.YDA({e:e,card:card,head:head,V:V,day:day,call:acall,media:media,ferr:ferr,toast:toast,setCount:function(n){APN=n;cset('apn',n);badges()}}):null;
@@ -208,17 +210,17 @@ function fTabs(cur){fcss();var bar=e('nav','ap-tabbar'),NW={kitchen:BY[F.f04],yo
  FT.forEach(function(t){if(!ME.me.docs&&/^(contracts|invoices)$/.test(t[0]))return;var on=t[0]==cur,a=e('a','ap-tb'+(on?' on':''),t[1]);a.href=t[2];if(on)a.setAttribute('aria-current','page');
   if(!on&&fnew(NW[t[0]])){var d=e('i','ap-shd');d.setAttribute('aria-label','New files');a.append(d)}
   a.onclick=function(ev){if(PAGE=='files'&&t[2].indexOf('/app/files#')==0){ev.preventDefault();try{history.replaceState(null,'',t[2].slice(10))}catch(_){}route()}};bar.append(a)});
- head('Files','Your files','Everything we share with you, in one place.');V.append(bar)}
+ head('Files','Your files','Everything we share with you, in one place.');if(isOA()&&cur!='you'){var up=e('a','ap-btn ap-sm ap-upgo','Upload a file');up.href='/app/from-you#up';up.style.textDecoration='none';var wr=e('div');wr.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between';bar.style.marginBottom='0';wr.append(bar,up);wr.style.marginBottom='16px';V.append(wr)}else V.append(bar)}
 function vFiles(){var t=fTab(),c;fTabs(t);
  if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);c=card();c.append(e('h2','ap-h2','Sprint plans'),e('p','ap-muted','Your signed sprint plans.'));docList(c,BY[F.f02]||[]);V.append(c)}
  else if(t=='invoices')invTab(V);
  else{c=card();c.append(e('h2','ap-h2','From our kitchen'),e('p','ap-muted','Reports, research and exports we cooked up for you.'));var l=BY[F.f04]||[];if(l.length)browse(c,l,'f04',1);else c.append(e('p','ap-empty',"Nothing here yet. We'll let you know when something's ready."));V.append(c)}}
 function vAssets(){fTabs('assets');var c=card();c.append(e('h2','ap-h2','Campaign assets'),e('p','ap-muted','Final publications, direct mail, videos and photos, ready to use. Pick a sprint, then a category.'));browse(c,BY[F.f05]||[],'f05',1);V.append(c)}
-function vFromYou(){fTabs('you');var c=card(),l=BY[F.f03]||[];c.append(e('h2','ap-h2','From you'),e('p','ap-muted','What you shared with us, like your logo, fonts, photos and presentations.'));
- if(l.length)browse(c,l,'f03',0);else c.append(e('p','ap-empty','Nothing shared yet.'));
- c.append(upBox());V.append(c)}
+function vFromYou(){fTabs('you');var c=card(),l=BY[F.f03]||[],ub=upBox();c.append(e('h2','ap-h2','From you'),e('p','ap-muted','What you shared with us, like your logo, fonts, photos and presentations.'));
+ if(isOA())c.append(ub);if(l.length)browse(c,l,'f03',0);else c.append(e('p','ap-empty','Nothing shared yet.'));if(!isOA())c.append(ub);V.append(c);
+ if(location.hash=='#up'&&isOA()){try{history.replaceState(null,'','/app/from-you')}catch(_){}setTimeout(function(){ub.scrollIntoView({behavior:'smooth',block:'center'});var b=ub.querySelector('.ap-upk .ap-btn');if(b)b.focus()},50)}}
 var UPX=/\.(pdf|docx?|xlsx?|pptx?|csv|txt|png|jpe?g|webp|svg|zip)$/i,UPMAX=52428800;
-function upcss(){if(document.getElementById('ap-upcss'))return;var st=e('style');st.id='ap-upcss';st.textContent=".ap-upl{margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:12px}.ap-upl b{display:block;font-size:15px;margin-bottom:2px}.ap-upf{display:grid;gap:12px;margin-top:12px}.ap-upl label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.ap-upl .ap-in{width:100%;box-sizing:border-box}.ap-upk{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ap-upk input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.ap-upn{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.ap-upb{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}.ap-upb i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}.ap-ups{font-size:14px;line-height:21px;margin:0}.ap-ups.err{color:#B42318}.ap-ups.ok{color:#05603A}@media(min-width:700px){.ap-upf{grid-template-columns:1fr 1fr}.ap-upf .ap-w{grid-column:1/-1}}";document.head.append(st)}
+function upcss(){if(document.getElementById('ap-upcss'))return;var st=e('style');st.id='ap-upcss';st.textContent=".ap-upl{margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:12px}.ap-upl b{display:block;font-size:15px;margin-bottom:2px}.ap-upf{display:grid;gap:12px;margin-top:12px}.ap-upl label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.ap-upl .ap-in{width:100%;box-sizing:border-box}.ap-upk{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ap-upk input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.ap-upn{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.ap-upb{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}.ap-upb i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}.ap-ups{font-size:14px;line-height:21px;margin:0}.ap-upl.drag{border-color:var(--navy);background:var(--wait)}@media(hover:none){.ap-updrop{display:none}}.ap-ups.err{color:#B42318}.ap-ups.ok{color:#05603A}@media(min-width:700px){.ap-upf{grid-template-columns:1fr 1fr}.ap-upf .ap-w{grid-column:1/-1}}";document.head.append(st)}
 function upBox(){upcss();var u=e('div','ap-upl');
  if(!isOA()){u.append(e('b',null,'Want to share a file with us?'));var p=e('p','ap-muted','The One Approver at your company can upload files here. You can also send them to ');p.append(cl('mailto:hello@yellowdolphins.io','hello@yellowdolphins.io'),document.createTextNode('.'));u.append(p);return u}
  u.append(e('b',null,'Share a file with us'),e('p','ap-muted','PDF, Word, Excel, PowerPoint, CSV, TXT, images (PNG, JPG, WEBP, SVG) or ZIP. Up to 50 MB per file.'));
@@ -230,6 +232,9 @@ function upBox(){upcss();var u=e('div','ap-upl');
  var bar=e('div','ap-upb ap-w'),bi=e('i');bar.append(bi);bar.hidden=true;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Upload progress');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
  var st=e('p','ap-ups ap-w');st.setAttribute('role','status');st.setAttribute('aria-live','polite');
  f.append(pk,w1,w2,row,bar,st);u.append(f);
+ pk.append(e('span','ap-upn ap-updrop',' or drop it here'));
+ ['dragenter','dragover'].forEach(function(n){u.addEventListener(n,function(ev){ev.preventDefault();u.classList.add('drag')})});['dragleave','drop'].forEach(function(n){u.addEventListener(n,function(ev){ev.preventDefault();if(n=='dragleave'&&u.contains(ev.relatedTarget))return;u.classList.remove('drag')})});
+ u.addEventListener('drop',function(ev){var fs=ev.dataTransfer&&ev.dataTransfer.files;if(!fs||!fs.length||go.disabled)return;try{fi.files=fs}catch(_){}fi.onchange();if(fs.length>1)say('One file at a time. We picked the first one.','err')});
  function say(t,k){st.textContent=t||'';st.className='ap-ups ap-w'+(k?' '+k:'')}
  function pct(n){bi.style.width=n+'%';bar.setAttribute('aria-valuenow',String(n))}
  fi.onchange=function(){var x=fi.files&&fi.files[0];nm.textContent=x?x.name+' · '+size(x.size):'No file chosen';say('')};

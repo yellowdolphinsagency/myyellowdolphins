@@ -1,4 +1,4 @@
-window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA;
+window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA,histData=H.histData,teamData=H.teamData;
 var SN=[],SMW=[],TM=1;function setOv(j){j=j||{};SN=Array.isArray(j.sn)?j.sn:[];SMW=Array.isArray(j.smw)?j.smw:[];TM=j.pi&&+j.pi.t>1?+j.pi.t:1;
  BANDS[1][2]='Reached '+sname(2);BANDS[2][2]='Reached '+sname(3);BANDS[3][2]='Moved to '+sname(6);BANDS[4][2]='Moved to '+sname(7);
  BDEF[1]='Deals that reached '+sname(2)+' for the first time.';BDEF[2]='Deals that reached '+sname(3)+' for the first time.';BDEF[3]='Deals that moved to '+sname(6)+'.';BDEF[4]='Deals that moved to '+sname(7)+'. Lost deals leave the funnel.'}
@@ -135,12 +135,28 @@ function useCard(box){useCss();box.replaceChildren(e('p','ap-muted','Loading you
    var tr=e('tr','ap-ux');tr.append(e('td',null,'Total'),e('td'),e('td','ap-num',un(tot)),e('td','ap-ucs'));b2.append(tr);t2.append(hd,b2);w2.append(t2);d.append(w2);box.append(d)}
  }).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We could not load your usage. Reload the page, or try again in a few minutes.'))})}
 function nf2(v){return un(v)}
+function aWhen(s){var d=new Date(s||'');if(isNaN(d))return'';var h=d.getHours(),m=d.getMinutes();return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+', '+(h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+function aClean(t){t=String(t||'').replace(/^(Newsroom|Blog):\s*/,'').replace(/\s*\((tip|stelling|cijfer|vraag|statement|number|question)\)$/i,'');return t.charAt(0).toUpperCase()+t.slice(1)}
+var AMON='';
+function apprCard(box){useCss();box.replaceChildren(e('p','ap-muted','Loading your approvals…'));
+ Promise.all([histData(),teamData?teamData().catch(function(){return null}):Promise.resolve(null)]).then(function(r){var j=r[0],P=r[1],N={};((P&&P.team)||[]).forEach(function(t){if(t&&t.id!=null)N[String(t.id)]=[t.fn,t.ln].filter(Boolean).join(' ')});
+  var H=(j.h||[]).filter(function(x){return x&&x.id}),C=H.filter(function(x){return x.k=='consent'}),D=H.filter(function(x){return x.k!='consent'&&x.da});box.replaceChildren();
+  var c=card();c.append(e('h2','ap-h2','Social Outreach consent'),e('p','ap-muted','Who gave consent to run outreach from their LinkedIn profile, and when.'));
+  if(!C.length)c.append(e('p','ap-empty','Nobody has been asked for consent yet.'));else C.sort(function(a,b){return String(b.da||b.ra||'')>String(a.da||a.ra||'')?1:-1}).forEach(function(x){var st={open:['Waiting','ap-wait'],approved:['Consent given','ap-acc'],rejected:['Declined','ap-wait'],withdrawn:['Withdrawn','ap-wait']}[x.s]||[x.s,'ap-wait'],r=e('div','ap-file'),n=e('div','ap-fn'),ch=e('span','ap-chip '+st[1],st[0]);ch.style.whiteSpace='nowrap';n.append(e('b',null,N[String(x.cid)]||'Colleague'),e('span',null,x.s=='open'?'Asked '+aWhen(x.ra):aWhen(x.da)));r.append(n,ch);c.append(r)});
+  box.append(c);
+  var d=card();d.append(e('h2','ap-h2','Decisions'),e('p','ap-muted','Everything your company approved, declined or sent back in the last months.'));
+  if(!D.length){d.append(e('p','ap-empty','No decisions yet. They show up here as soon as something is approved or sent back.'));box.append(d);return}
+  var ms=[];D.forEach(function(x){var m=String(x.da).slice(0,7);if(ms.indexOf(m)<0)ms.push(m)});ms.sort().reverse();if(ms.indexOf(AMON)<0)AMON='';
+  var sel=e('select','ap-in ap-ysel');sel.setAttribute('aria-label','Month');var o0=e('option',null,'All months');o0.value='';sel.append(o0);ms.forEach(function(m){var o=e('option',null,uMon(m));o.value=m;sel.append(o)});sel.value=AMON;sel.onchange=function(){AMON=sel.value;draw()};sel.style.cssText='max-width:220px;margin:8px 0 4px';d.append(sel);
+  var slot=e('div');d.append(slot);box.append(d);
+  function draw(){slot.replaceChildren();D.filter(function(x){return !AMON||String(x.da).slice(0,7)==AMON}).forEach(function(x){var ok=x.s=='approved',lab=ok?'Approved':(x.k=='budget'?'Declined':'Sent back'),r=e('div','ap-file'),n=e('div','ap-fn'),ch=e('span','ap-chip '+(ok?'ap-acc':'ap-wait'),lab);ch.style.whiteSpace='nowrap';n.append(e('b',null,aClean(x.t)||'Item'),e('span',null,[x.c,x.an&&x.an!=x.c?x.an:'',aWhen(x.da),x.db?'by '+String(x.db).split('@')[0]:''].filter(Boolean).join(' · ')));if(x.n){var q=e('span',null,'Note: '+x.n);q.style.cssText='display:block;font-style:italic';n.append(q)}r.append(n,ch);slot.append(r)})}
+  draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We could not load your approvals. Reload the page, or try again in a few minutes.'))})}
 function vResults(){head('Results','Your results','What we measure for you, updated every night.');
  var bar=e('div','ap-tabbar'),box=e('div');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Results');V.append(bar,box);box.append(e('p','ap-muted','Loading your results…'));
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results show up here as soon as we publish them.'));box.replaceChildren(n);return}
   setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr);
-  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);T.push(['def','Definitions']);
+  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if(isOA&&isOA()&&histData)T.push(['appr','Approvals']);T.push(['def','Definitions']);
   var h0=(location.hash||'').slice(1);if(h0=='month')h0='pipe';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
@@ -151,6 +167,7 @@ function vResults(){head('Results','Your results','What we measure for you, upda
    else if(RTAB=='week')box.append(weekCard(arr(j.wk)));
    else if(RTAB=='pipe')box.append(pipeCard(arr(j.st),j.pi,ms),monthCard(ms,go));
    else if(RTAB=='use')useCard(box);
+   else if(RTAB=='appr')apprCard(box);
    else box.append(defCard(soc));FSTART=null}
   draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We could not load your results. Reload the page, or try again in a few minutes.'))})}
 return{fromMon:fromMon,kpiCard:kpiCard,funnelCard:funnelCard,vResults:vResults,setOv:setOv}};
