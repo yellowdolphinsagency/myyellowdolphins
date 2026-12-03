@@ -1,6 +1,14 @@
 window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA;
+var SN=[],SMW=[],TM=1;function setOv(j){j=j||{};SN=Array.isArray(j.sn)?j.sn:[];SMW=Array.isArray(j.smw)?j.smw:[];TM=j.pi&&+j.pi.t>1?+j.pi.t:1;
+ BANDS[1][2]='Reached '+sname(2);BANDS[2][2]='Reached '+sname(3);BANDS[3][2]='Moved to '+sname(6);BANDS[4][2]='Moved to '+sname(7);
+ BDEF[1]='Deals that reached '+sname(2)+' for the first time.';BDEF[2]='Deals that reached '+sname(3)+' for the first time.';BDEF[3]='Deals that moved to '+sname(6)+'.';BDEF[4]='Deals that moved to '+sname(7)+'. Lost deals leave the funnel.'}
+function sname(n){var f=SN.filter(function(x){return x&&new RegExp('^\\s*'+n+'\\D').test(String(x.n||''))})[0];return f?String(f.n).trim():DSN[n-1]}
+function sprob(n){var f=SN.filter(function(x){return x&&new RegExp('^\\s*'+n+'\\D').test(String(x.n||''))})[0];return f&&f.p!=null?+f.p:null}
+function smw(n){var f=SMW.filter(function(x){return x&&+x.s==n})[0];return f||null}
+function pm(v){return TM>1&&v!=null?' · '+eur(Math.round(v))+' per month':''}
+var DSN=['Stage 1','Stage 2','Stage 3','Stage 4','Stage 5','Stage 6 (won)','Stage 7 (lost)'];
 function kpiCard(sb,links){var k=sb.k||{},c=card();c.append(e('h2','ap-h2','This month'),e('p','ap-muted','Updated '+day(sb.u)+'.'));var g=e('div','ap-kpis');
- [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'week','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'week','See per week'],['Pipeline value',eur(k.pipe),(k.pipe!=null?eur(Math.round(k.pipe/3))+' per month · ':'')+nf(k.open)+' open deals','pipe','See by stage'],['Avg. monthly value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'pipe','See by month']].forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
+ [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'week','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'week','See per week'],['Pipeline value',eur(k.pipe),(TM>1&&k.pm!=null?eur(k.pm)+' per month · ':'')+nf(k.open)+' open deals','pipe','See by stage'],['Weighted pipeline',eur(k.pw),(TM>1&&k.pwm!=null?eur(k.pwm)+' per month · ':'')+'Weighted by win chance','pipe','See by stage'],[TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'pipe','See by month']].forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
   if(links){var a=e('a','ap-more ap-tl',x[4]+' →');a.href='/app/results#'+x[3];t.append(a)}g.append(t)});c.append(g);
  if(links){var r=e('div','ap-row'),a=e('a','ap-more','All results');a.href='/app/results';r.append(a);c.append(r)}return c}
 var TOFU=[['Reach','LinkedIn impressions'],['Website visits','Identified companies'],['Signals','Target accounts and people'],['New contacts','Added to the CRM']];
@@ -22,10 +30,9 @@ function funnelCard(sb,start){var F=sb.f||[],c=card();if(!F.length)return null;v
   cc.textContent=drop==null?'Not enough data in '+x[0]+' for a conclusion yet.':'Biggest drop-off in '+x[0]+': from '+BANDS[drop-1][1].toLowerCase()+' to '+BANDS[drop][1].toLowerCase()+' ('+dl+'% move on).'}
  sel.addEventListener('change',draw);pb.onclick=function(){sel.value=Math.max(0,+sel.value-1);draw()};nb.onclick=function(){sel.value=Math.min(F.length-1,+sel.value+1);draw()};draw();return c}
 function fromMon(mon,pi,sb){var ms=(Array.isArray(mon)?mon:[]).filter(function(x){return x&&/^\d{4}-\d{2}$/.test(x.m)}).sort(function(a,b){return a.m.localeCompare(b.m)}).slice(-6);if(!ms.length)return sb;
- var lab=function(m){return MON[+m.slice(5)-1]+' '+m.slice(0,4)},avg=function(x){return x&&x.o?Math.round((+x.ov||0)/3/x.o):null},cur=ms[ms.length-1],prev=ms.length>1?ms[ms.length-2]:null,ok=sb&&sb.k||{};
+ var lab=function(m){return MON[+m.slice(5)-1]+' '+m.slice(0,4)},avg=function(x){return x&&x.o?Math.round((x.om!=null?+x.om:(+x.ov||0)/TM)/x.o):null},cur=ms[ms.length-1],prev=ms.length>1?ms[ms.length-2]:null,ok=sb&&sb.k||{};
  return{u:(pi&&pi.u)||new Date().toISOString().slice(0,10),f:ms.map(function(x){return[lab(x.m),x.r,x.v,x.s,x.c,x.l,x.cv,x.o,x.w,x.lo]}),
-  k:{conv:cur.cv,conv_prev:prev?prev.cv:null,opp:cur.o,opp_prev:prev?prev.o:null,pipe:pi&&pi.v!=null?pi.v:ok.pipe,open:pi&&pi.o!=null?pi.o:ok.open,avg:avg(cur),avg_prev:avg(prev)}}}
-var STG=['1. New Lead','2. Discovery','3. Sprint Plan','4. Plan Presented','5. Finalizing MSA','6. Won','7. Lost'];
+  k:{conv:cur.cv,conv_prev:prev?prev.cv:null,opp:cur.o,opp_prev:prev?prev.o:null,pipe:pi&&pi.v!=null?pi.v:ok.pipe,open:pi&&pi.o!=null?pi.o:ok.open,pm:pi&&pi.m!=null?pi.m:null,pw:pi&&pi.w!=null?pi.w:null,pwm:pi&&pi.wm!=null?pi.wm:null,avg:avg(cur),avg_prev:avg(prev)}}}
 var BDEF=['New deals added to your CRM.','Deals that reached 2. Discovery for the first time.','Deals that reached 3. Sprint Plan for the first time.','Deals that moved to 6. Won.','Deals that moved to 7. Lost. Lost deals leave the funnel.'];
 var RTAB='funnel',FSTART=null;
 function arr(x){return Array.isArray(x)?x:[]}
@@ -67,23 +74,25 @@ function pipeCard(st0,pi,ms){var c=card(),top=e('div','ap-ftop'),sel=e('select',
  var o=e('option',null,'Today');o.value='';sel.append(o);for(var i=ms.length-1;i>=0;i--){if(!Array.isArray(ms[i].ch))continue;o=e('option',null,'Deals from '+mlab(ms[i].m));o.value=String(i);sel.append(o)}
  c.append(top,body);
  function draw(){body.replaceChildren();var k=sel.value,x=k===''?null:ms[+k],st=(x?x.ch:st0).filter(function(s){return s&&s.s});
-  body.append(e('p','ap-muted',x?'The deals that came in during '+mlab(x.m)+', and where they stand today. Click a stage for details.':'Value of your deals today, open stages first. Click a stage for its share and monthly value.'));
+  body.append(e('p','ap-muted',x?'The deals that came in during '+mlab(x.m)+', and where they stand today. Click a stage for details.':'Value of your deals today, open stages first. Click a stage for its share and win chance.'));
   if(!st.length){body.append(e('p','ap-empty','Your pipeline by stage shows up here after the next nightly update.'));return}
   var op=st.filter(function(s){return s.s<6}),cl=st.filter(function(s){return s.s>=6}),tot=0,cnt=0,all=0,max=0;op.forEach(function(s){tot+=+s.v||0;cnt+=+s.c||0});st.forEach(function(s){all+=+s.c||0;max=Math.max(max,+s.v||0)});
   var list=e('div','ap-stgs'),det=e('div','ap-det'),bs=[];
-  function row(s,box){var b=e('button','ap-stg'+(s.s==6?' ap-stgw':s.s==7?' ap-stgl':''));b.type='button';var nm=STG[s.s-1]||'Stage '+s.s,tp=e('span','ap-stgt');tp.append(e('b',null,nm),e('span',null,eur(+s.v||0)+' · '+nf(+s.c||0)+(+s.c==1?' deal':' deals')));
+  function row(s,box){var b=e('button','ap-stg'+(s.s==6?' ap-stgw':s.s==7?' ap-stgl':''));b.type='button';var nm=sname(s.s),mw=x?null:smw(s.s),tp=e('span','ap-stgt');tp.append(e('b',null,nm),e('span',null,eur(+s.v||0)+' · '+nf(+s.c||0)+(+s.c==1?' deal':' deals')+(mw&&s.s<6?' · weighted '+eur(+mw.w||0):'')));
    var bar=e('span','ap-stgb'),f=e('i');f.style.width=(max?Math.round((+s.v||0)/max*100):0)+'%';bar.append(f);b.append(tp,bar);bs.push(b);
-   b.onclick=function(){bs.forEach(function(y){y.classList.toggle('on',y==b)});var t=x?(all?Math.round((+s.c||0)/all*100):0)+'% of the deals from '+mlab(x.m)+' · '+eur(Math.round((+s.v||0)/3))+' per month':s.s<6?(tot?Math.round((+s.v||0)/tot*100):0)+'% of your open pipeline · '+eur(Math.round((+s.v||0)/3))+' per month':(s.s==6?'Won so far':'Lost so far')+' · '+eur(Math.round((+s.v||0)/3))+' per month · not part of the open pipeline';det.replaceChildren(e('b',null,nm),e('p',null,t))};box.append(b)}
+   b.onclick=function(){bs.forEach(function(y){y.classList.toggle('on',y==b)});var mv=mw?+mw.m:(+s.v||0)/TM,pr=sprob(s.s),t=x?(all?Math.round((+s.c||0)/all*100):0)+'% of the deals from '+mlab(x.m)+pm(mv):s.s<6?(tot?Math.round((+s.v||0)/tot*100):0)+'% of your open pipeline'+pm(mv)+(pr!=null?' · win chance '+pr+'%, weighted '+eur(mw?+mw.w:Math.round((+s.v||0)*pr/100)):''):(s.s==6?'Won so far':'Lost so far')+pm(mv)+' · not part of the open pipeline';det.replaceChildren(e('b',null,nm),e('p',null,t))};box.append(b)}
   op.forEach(function(s){row(s,list)});body.append(list);
   if(cl.length){var cb=e('div','ap-stgs');body.append(e('h3','ap-h5','Closed'),cb);cl.forEach(function(s){row(s,cb)})}
   var w=0,l=0;cl.forEach(function(s){if(s.s==6)w=+s.c||0;else l=+s.c||0});
-  body.append(det,e('p','ap-muted ap-mt',x?nf(all)+(all==1?' deal':' deals')+' came in during '+mlab(x.m)+' · '+nf(cnt)+' still open · '+nf(w)+' won · '+nf(l)+' lost.':'Open total '+eur(tot)+' · '+eur(Math.round(tot/3))+' per month · '+nf(cnt)+(cnt==1?' open deal':' open deals')+(pi&&pi.u?' · updated '+day(pi.u):'')+'.'))}
+  body.append(det,e('p','ap-muted ap-mt',x?nf(all)+(all==1?' deal':' deals')+' came in during '+mlab(x.m)+' · '+nf(cnt)+' still open · '+nf(w)+' won · '+nf(l)+' lost.':'Open total '+eur(tot)+(pi&&pi.w!=null?' · weighted '+eur(pi.w):'')+(TM>1&&pi&&pi.m!=null?' · '+eur(pi.m)+' per month':'')+' · '+nf(cnt)+(cnt==1?' open deal':' open deals')+(pi&&pi.u?' · updated '+day(pi.u):'')+'.'))}
  sel.addEventListener('change',draw);draw();return c}
 function monthCard(ms,go){var c=card();c.append(e('h2','ap-h2','By month'),e('p','ap-muted','Click a month to open it in the funnel.'));
- var rows=[];for(var i=ms.length-1;i>=0;i--){var x=ms[i],o=num(x.o),wv=num(x.wv),ov=num(x.ov);rows.push([mlink(mlab(x.m),i,go),nf(num(x.cv)),nf(o),nf(num(x.w)),nf(num(x.lo)),eur(wv),wv==null?'–':eur(Math.round(wv/3)),o?eur(Math.round((ov||0)/3/o)):'–'])}
- c.append(rows.length?table(['Month','Conversations','Opportunities','Won','Lost','Won value','New monthly revenue','Avg. monthly value per opportunity'],rows):e('p','ap-empty','Monthly numbers show up here after the next nightly update.'));return c}
+ var rows=[];for(var i=ms.length-1;i>=0;i--){var x=ms[i],o=num(x.o),wv=num(x.wv),ov=num(x.ov),wm=num(x.wm)!=null?num(x.wm):wv==null?null:wv/TM,om=num(x.om)!=null?num(x.om):(ov||0)/TM,r=[mlink(mlab(x.m),i,go),nf(num(x.cv)),nf(o),nf(num(x.w)),nf(num(x.lo)),eur(wv)];if(TM>1)r.push(wm==null?'–':eur(Math.round(wm)));r.push(o?eur(Math.round(om/o)):'–');rows.push(r)}
+ var hd=['Month','Conversations','Opportunities','Won','Lost','Won value'];if(TM>1)hd.push('New monthly revenue');hd.push(TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity');
+ c.append(rows.length?table(hd,rows):e('p','ap-empty','Monthly numbers show up here after the next nightly update.'));return c}
 function defCard(soc){var c=card(),dl3=e('dl','ap-defs');c.append(e('h2','ap-h2','Definitions'));
- var D=[['Lead','A new deal in your CRM.'],['Conversation','A deal reaches 2. Discovery for the first time.'],['Opportunity','A deal reaches 3. Sprint Plan for the first time.'],['Won','A deal moves to 6. Won.'],['Lost','A deal moves to 7. Lost.'],['Monthly amounts','The deal amount divided by 3, because a sprint runs three months.'],['Reach','Impressions of LinkedIn posts by your company page and employees.'],['Website visits','Companies we identified on your website.'],['Signals','Target accounts and people that show buying signals, such as website visits, LinkedIn engagement, conversations and company changes. Your own team is left out.']];
+ var wp=[1,2,3,4,5].map(function(n){var p=sprob(n);return p==null?null:sname(n)+' '+p+'%'}).filter(Boolean);
+ var D=[['Lead','A new deal in your CRM.'],['Conversation','A deal reaches '+sname(2)+' for the first time.'],['Opportunity','A deal reaches '+sname(3)+' for the first time.'],['Won','A deal moves to '+sname(6)+'.'],['Lost','A deal moves to '+sname(7)+'.'],['Weighted pipeline','Each open deal counts for its amount times the win chance of its stage'+(wp.length?' ('+wp.join(', ')+')':'')+'. You set the win chances per stage in your CRM.']];if(TM>1)D.push(['Monthly amounts','The deal amount divided by the deal term in months.']);D.push(['Reach','Impressions of LinkedIn posts by your company page and employees.'],['Website visits','Companies we identified on your website.'],['Signals','Target accounts and people that show buying signals, such as website visits, LinkedIn engagement, conversations and company changes. Your own team is left out.']);
  if(soc)D.push(['Engagement rate','Reactions, comments and reposts divided by impressions.']);D.push(['Updates','Every night. The Overview shows the same numbers.']);
  D.forEach(function(d){var w=e('div');w.append(e('dt',null,d[0]),e('dd',null,d[1]));dl3.append(w)});c.append(dl3);return c}
 var SF=[['web','Website visits','Companies and people we identified on your website.'],['li','LinkedIn engagement','Likes, comments, follows, profile visits and connection requests.'],['cv','Conversations','Messages, replies and meetings.'],['ad','Ads and campaigns','Engagement with your ads and campaigns.'],['co','Company changes','Job openings, new hires and leavers at accounts.']];
@@ -130,7 +139,7 @@ function vResults(){head('Results','Your results','What we measure for you, upda
  var bar=e('div','ap-tabbar'),box=e('div');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Results');V.append(bar,box);box.append(e('p','ap-muted','Loading your results…'));
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results show up here as soon as we publish them.'));box.replaceChildren(n);return}
-  var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr);
+  setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr);
   var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);T.push(['def','Definitions']);
   var h0=(location.hash||'').slice(1);if(h0=='month')h0='pipe';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
@@ -144,4 +153,4 @@ function vResults(){head('Results','Your results','What we measure for you, upda
    else if(RTAB=='use')useCard(box);
    else box.append(defCard(soc));FSTART=null}
   draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We could not load your results. Reload the page, or try again in a few minutes.'))})}
-return{fromMon:fromMon,kpiCard:kpiCard,funnelCard:funnelCard,vResults:vResults}};
+return{fromMon:fromMon,kpiCard:kpiCard,funnelCard:funnelCard,vResults:vResults,setOv:setOv}};
