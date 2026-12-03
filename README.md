@@ -2,14 +2,14 @@
 
 Shared front-end bundle for **my.YellowDolphins**, the client portal at `yellowdolphins.io/app`.
 
-Every `/app` page in Webflow loads one script from jsDelivr, pinned to a release tag and checked with an SRI hash:
+Every `/app` page in Webflow loads one script from jsDelivr, pinned to a commit and checked with an SRI hash:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/yellowdolphinsgit/my-yellowdolphins-app@vX.Y.Z/dist/app.min.js"
+<script src="https://cdn.jsdelivr.net/gh/yellowdolphinsgit/my-yellowdolphins-app@<commit-sha>/dist/app.min.js"
         integrity="sha384-..." crossorigin="anonymous"></script>
 ```
 
-The page head keeps the meta tags and the CSS inline (no flash of unstyled content).
+The page head only keeps the meta tags and a background colour. The CSS ships inside the bundle, so a style change needs no Webflow edit beyond the new script tag.
 
 ## Layout
 
@@ -23,9 +23,9 @@ The page head keeps the meta tags and the CSS inline (no flash of unstyled conte
 
 1. Change `VER` in `src/app.js` (the login page shows the same version).
 2. `npm install && npm run build`
-3. Commit, tag `vX.Y.Z`, push the tag.
-4. Paste the printed script tag into the footer of every `/app` page in Webflow, then publish.
+3. Commit and push to `main`.
+4. `REF=<commit-sha> npm run build` prints the script tag. Paste it into the footer of every `/app` page in Webflow, then publish.
 
-A tag is never moved: a new change gets a new version, so the SRI hash on live pages always matches.
+A commit never changes, so the SRI hash on live pages always matches. A GitHub release with the version name is optional, for readability.
 
 No secrets live here. The webhooks it calls check the session on the server.
