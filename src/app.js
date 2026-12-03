@@ -1,6 +1,6 @@
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
-var VER='v0.11.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
+var VER='v0.12.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var PAGE=(/^\/app\/([a-z-]{2,12})/.exec(location.pathname)||[])[1]||'home';
 var OLD=(location.hash||'').slice(1);if(PAGE=='home'&&/^(results|files|approve|requests|company|team|me|more)$/.test(OLD)){location.replace(/^(company|team)$/.test(OLD)?'/app/me#'+OLD:OLD=='more'?'/app/me':'/app/'+OLD);return}
@@ -216,7 +216,46 @@ function vFiles(){var t=fTab(),c;fTabs(t);
 function vAssets(){fTabs('assets');var c=card();c.append(e('h2','ap-h2','Campaign assets'),e('p','ap-muted','Final publications, direct mail, videos and photos, ready to use. Pick a sprint, then a category.'));browse(c,BY[F.f05]||[],'f05',1);V.append(c)}
 function vFromYou(){fTabs('you');var c=card(),l=BY[F.f03]||[];c.append(e('h2','ap-h2','From you'),e('p','ap-muted','What you shared with us, like your logo, fonts, photos and presentations.'));
  if(l.length)browse(c,l,'f03',0);else c.append(e('p','ap-empty','Nothing shared yet.'));
- var u=e('div','ap-upl');u.append(e('b',null,'Upload is coming soon'));var p=e('p','ap-muted','For now, send your files to ');p.append(cl('mailto:hello@yellowdolphins.io','hello@yellowdolphins.io'),document.createTextNode(' with a file transfer service of your choice.'));u.append(p);c.append(u);V.append(c)}
+ c.append(upBox());V.append(c)}
+var UPX=/\.(pdf|docx?|xlsx?|pptx?|csv|txt|png|jpe?g|webp|svg|zip)$/i,UPMAX=52428800;
+function upcss(){if(document.getElementById('ap-upcss'))return;var st=e('style');st.id='ap-upcss';st.textContent=".ap-upl{margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:12px}.ap-upl b{display:block;font-size:15px;margin-bottom:2px}.ap-upf{display:grid;gap:12px;margin-top:12px}.ap-upl label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}.ap-upl .ap-in{width:100%;box-sizing:border-box}.ap-upk{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ap-upk input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.ap-upn{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.ap-upb{height:10px;border-radius:999px;background:var(--bg);overflow:hidden}.ap-upb i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}.ap-ups{font-size:14px;line-height:21px;margin:0}.ap-ups.err{color:#B42318}.ap-ups.ok{color:#05603A}@media(min-width:700px){.ap-upf{grid-template-columns:1fr 1fr}.ap-upf .ap-w{grid-column:1/-1}}";document.head.append(st)}
+function upBox(){upcss();var u=e('div','ap-upl');
+ if(!isOA()){u.append(e('b',null,'Want to share a file with us?'));var p=e('p','ap-muted','The One Approver at your company can upload files here. You can also send them to ');p.append(cl('mailto:hello@yellowdolphins.io','hello@yellowdolphins.io'),document.createTextNode('.'));u.append(p);return u}
+ u.append(e('b',null,'Share a file with us'),e('p','ap-muted','PDF, Word, Excel, PowerPoint, CSV, TXT, images (PNG, JPG, WEBP, SVG) or ZIP. Up to 50 MB per file.'));
+ var f=e('div','ap-upf'),pk=e('div','ap-upk ap-w'),fi=e('input'),ch=e('button','ap-btn ap-sm ap-ghost','Choose a file'),nm=e('span','ap-upn','No file chosen');
+ fi.type='file';fi.id='ap-upfile';fi.accept='.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.png,.jpg,.jpeg,.webp,.svg,.zip';fi.tabIndex=-1;fi.setAttribute('aria-hidden','true');ch.type='button';ch.onclick=function(){fi.click()};pk.append(ch,nm,fi);
+ var w1=e('div'),l1=e('label',null,'What is it?'),ca=e('select','ap-in');l1.htmlFor=ca.id='ap-upcat';[['','Choose'],['Brief','Brief or input'],['Brand','Brand: logo, fonts, guidelines'],['Content','Content: photos, texts, presentations'],['Data','Data: lists, exports'],['Other','Something else']].forEach(function(o){var x=e('option',null,o[1]);x.value=o[0];ca.append(x)});w1.append(l1,ca);
+ var w2=e('div'),l2=e('label',null,'Title (optional)'),ti=e('input','ap-in');l2.htmlFor=ti.id='ap-uptitle';ti.type='text';ti.maxLength=60;ti.placeholder='For example: Brand guidelines 2027';w2.append(l2,ti);
+ var row=e('div','ap-w'),go=e('button','ap-btn','Upload');go.type='button';row.append(go);
+ var bar=e('div','ap-upb ap-w'),bi=e('i');bar.append(bi);bar.hidden=true;bar.setAttribute('role','progressbar');bar.setAttribute('aria-label','Upload progress');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');
+ var st=e('p','ap-ups ap-w');st.setAttribute('role','status');st.setAttribute('aria-live','polite');
+ f.append(pk,w1,w2,row,bar,st);u.append(f);
+ function say(t,k){st.textContent=t||'';st.className='ap-ups ap-w'+(k?' '+k:'')}
+ function pct(n){bi.style.width=n+'%';bar.setAttribute('aria-valuenow',String(n))}
+ fi.onchange=function(){var x=fi.files&&fi.files[0];nm.textContent=x?x.name+' · '+size(x.size):'No file chosen';say('')};
+ function busy(b){go.disabled=ch.disabled=ca.disabled=ti.disabled=b;go.textContent=b?'Uploading…':'Upload'}
+ function fail(t){busy(false);bar.hidden=true;say(t,'err')}
+ go.onclick=function(){var x=fi.files&&fi.files[0];
+  if(!x){say('Choose a file first.','err');ch.focus();return}
+  if(!UPX.test(x.name)){say('This file type is not supported. Use PDF, Office, CSV, TXT, an image or ZIP.','err');return}
+  if(!x.size||x.size>UPMAX){say('This file is larger than 50 MB. Send it to hello@yellowdolphins.io instead.','err');return}
+  if(!ca.value){say('Pick what kind of file this is.','err');ca.focus();return}
+  busy(true);say('Getting ready…');pct(0);bar.hidden=false;
+  post({a:'upi',s:S,o:location.origin,n:x.name.slice(-120),z:x.size,c:ca.value,t:ti.value.trim().slice(0,60)},UPHOOK).then(json).then(function(j){
+   if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'x'}
+   if(j._st==429)throw "You've reached this month's upload limit. Need to share more? Email hello@yellowdolphins.io.";
+   if(j._st==403)throw 'Only The One Approver can upload files.';
+   if(!j.ok||!/^https:\/\/www\.googleapis\.com\//.test(j.url||'')||!j.u)throw j._st==400?'This file type or size is not supported.':'Something burned in the kitchen. Please try again in a minute.';
+   return new Promise(function(ok,no){var r=new XMLHttpRequest();r.open('PUT',j.url);r.setRequestHeader('Content-Type',j.ct||'application/octet-stream');
+    r.upload.onprogress=function(ev){if(ev.lengthComputable){pct(Math.round(ev.loaded/ev.total*100));say('Uploading… '+Math.round(ev.loaded/ev.total*100)+'%')}};
+    r.onload=function(){var d={};try{d=JSON.parse(r.responseText)}catch(_){}if(r.status>=200&&r.status<300&&d.id)ok({j:j,id:d.id});else no('The upload did not come through. Please try again.')};
+    r.onerror=r.onabort=function(){no('The upload stopped. Check your connection and try again.')};r.send(x)})
+  }).then(function(o){say('Almost done…');pct(100);return post({a:'upd',s:S,u:o.j.u,f:o.id},UPHOOK).then(json).then(function(k){if(!k.ok)throw 'We could not check your file. Please try again.';return o.j})
+  }).then(function(j){busy(false);bar.hidden=true;fi.value='';nm.textContent='No file chosen';ti.value='';ca.value='';
+   say('Thanks! '+j.name+' is in our kitchen now.'+(+j.left>=0&&+j.left<=5?' You can share '+j.left+' more '+(+j.left==1?'file':'files')+' this month.':''),'ok');
+   cdel('me');post({a:'me',s:S}).then(json).then(function(m){if(!m.ok||!m.me)return;delete m._st;cset('me',m);ME=m;F=m.folders||{};BY={};DIRS={};(Array.isArray(m.dirs)?m.dirs:[]).forEach(function(d){if(d&&d.id)DIRS[d.id]=d});(m.files||[]).forEach(function(f){place(f);if(f._top)(BY[f._top]=BY[f._top]||[]).push(f)});var keep=st.textContent;if(PAGE=='from-you'){V.replaceChildren();vFromYou();var s2=document.querySelector('.ap-ups');if(s2){s2.textContent=keep;s2.className='ap-ups ap-w ok'}}}).catch(function(){})
+  }).catch(function(z){if(z!='x')fail(typeof z=='string'?z:'Something burned in the kitchen. Please try again in a minute.')})};
+ return u}
 function soon(kick,title,lead,items){head(kick,title,lead);var c=card();c.append(e('h2','ap-h3','Coming soon'));if(items){var u=e('ul','ap-ul');items.forEach(function(t){u.append(e('li',null,t))});c.append(u)}var p=e('p','ap-muted','We are adding this to my.YellowDolphins. Until then, send an email to ');p.append(cl('mailto:hello@yellowdolphins.io','hello@yellowdolphins.io'),document.createTextNode(' or '),cl('https://wa.me/31853334347','WhatsApp us'),document.createTextNode('.'));c.append(p);V.append(c)}
 function cl(h,t){var a=e('a','ap-more',t);a.href=h;if(h.indexOf('http')==0){a.target='_blank';a.rel='noopener'}return a}
 function contact(){var d=e('div','ap-contact');d.append(e('b',null,'Questions?'));[['mailto:hello@yellowdolphins.io','hello@yellowdolphins.io','mail'],['https://wa.me/31853334347','WhatsApp','chat'],['tel:+31853334347','+31 85 333 43 47','phone']].forEach(function(x){d.append(cl(x[0],x[1]))});return d}
