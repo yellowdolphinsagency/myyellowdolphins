@@ -1,6 +1,6 @@
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
-var VER='v0.13.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
+var VER='v0.13.1',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var PAGE=(/^\/app\/([a-z-]{2,12})/.exec(location.pathname)||[])[1]||'home';
 var OLD=(location.hash||'').slice(1);if(PAGE=='home'&&/^(results|files|approve|requests|company|team|me|more)$/.test(OLD)){location.replace(/^(company|team)$/.test(OLD)?'/app/me#'+OLD:OLD=='more'?'/app/me':'/app/'+OLD);return}
@@ -27,8 +27,8 @@ var lo=e('button','ap-link ap-out');lo.type='button';lo.append(ic('out'),e('span
 var top=e('header','ap-top'),b2=brand(),lo2=e('button','ap-tout','Log out');lo2.type='button';lo2.onclick=function(){signOut()};top.append(b2.b,lo2);
 var tabs=e('nav','ap-tabs');tabs.setAttribute('aria-label','Main');
 var MORE=null;NAV.forEach(function(n){if(!n[2])return;var a=e('a','ap-tab');a.href=url(n[0]);a.append(ic(n[0]),e('span',null,n[2]),e('span','ap-badge'));tabs.append(a);if(n[0]=='me')MORE=a;else LINKS[n[0]].push(a)});
-var body=e('div','ap-body'),V=e('main','ap-main'),ft=e('p','ap-foot','my.YellowDolphins by YellowDolphins Agency B.V. · © 2027 · '+VER);
-V.append(e('p','ap-lead','Loading my.YellowDolphins…'));body.append(top,V,ft);
+var body=e('div','ap-body'),V=e('main','ap-main'),ft=e('p','ap-foot','my.YellowDolphins by YellowDolphins Agency B.V. · © '+new Date().getFullYear()+' · '+VER),disc=e('p','ap-disc','Disclaimer: The information and documents in my.YellowDolphins are intended solely for the registered user. While we take the greatest possible care to keep this information accurate and up to date, no rights can be derived from it. YellowDolphins Agency B.V. is not liable for any damage resulting from improper use of my.YellowDolphins or from temporary unavailability of the system.');
+V.append(e('p','ap-lead','Loading my.YellowDolphins…'));body.append(top,V,disc,ft);
 var shell=e('div','ap');shell.append(side,body,tabs);R.replaceChildren(shell);
 var IDLE=30*60*1000,LAST=Date.now();['click','keydown','scroll','touchstart'].forEach(function(n){document.addEventListener(n,function(){LAST=Date.now()},{passive:true,capture:true})});
 setInterval(function(){if(Date.now()-LAST>IDLE)signOut('You were away for a while, so we signed you out. Sign in again to continue.')},30000);
