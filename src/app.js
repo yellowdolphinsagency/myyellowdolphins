@@ -1,6 +1,6 @@
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
-var VER='v0.14.1',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
+var VER='v0.15.0',AHOOK='https://hook.eu1.make.com/nih9ovske4rdrzcma69vmry7mn9qos74',RHOOK='https://hook.eu1.make.com/c53vljjrto61g605k4w404rkly8vmvsl',PHOOK='https://hook.eu1.make.com/krui4e4mkdwa84k6fi4ann0xwlvjcmqa',HOOK='https://hook.eu1.make.com/c29wch8hqphgnoee6tkiu2k5eh9dn9y0',OHOOK='https://hook.eu1.make.com/m4k102l9bq2kren31hau8e7ktq1dfsfe',UHOOK='https://hook.eu1.make.com/rpxucig0uecfcr6oubu1k5casfr8mpcn',UPHOOK='https://hook.eu1.make.com/b77pcuc6db6kbto7lnkfxyvwftoccere',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/64ab334e974f299c551f4f19/64ab334e974f299c551f4f4a_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var PAGE=(/^\/app\/([a-z-]{2,12})/.exec(location.pathname)||[])[1]||'home';
 var OLD=(location.hash||'').slice(1);if(PAGE=='home'&&/^(results|files|approve|requests|company|team|me|more)$/.test(OLD)){location.replace(/^(company|team)$/.test(OLD)?'/app/me#'+OLD:OLD=='more'?'/app/me':'/app/'+OLD);return}
@@ -230,7 +230,7 @@ function fTabs(cur){fcss();var bar=e('nav','ap-tabbar'),NW={kitchen:BY[F.f04],yo
   a.onclick=function(ev){if(PAGE=='files'&&t[2].indexOf('/app/files#')==0){ev.preventDefault();try{history.replaceState(null,'',t[2].slice(10))}catch(_){}route()}};bar.append(a)});
  head('Files','Your files','Everything we share with you, in one place.');if(isOA()&&cur!='you'){var up=e('a','ap-btn ap-sm ap-upgo','Upload a file');up.href='/app/from-you#up';up.style.textDecoration='none';var wr=e('div');wr.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between';bar.style.marginBottom='0';wr.append(bar,up);wr.style.marginBottom='16px';V.append(wr)}else V.append(bar)}
 function vFiles(){var t=fTab(),c;fTabs(t);
- if(t=='contracts'){if(ME.me.docs)V.append(subCard());c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);c=card();c.append(e('h2','ap-h2','Sprint plans'),e('p','ap-muted','Your signed sprint plans.'));docList(c,BY[F.f02]||[]);V.append(c)}
+ if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);c=card();c.append(e('h2','ap-h2','Sprint plans'),e('p','ap-muted','Your signed sprint plans.'));docList(c,BY[F.f02]||[]);V.append(c)}
  else if(t=='invoices')invTab(V);
  else{c=card();c.append(e('h2','ap-h2','From our kitchen'),e('p','ap-muted','Reports, research and exports we cooked up for you.'));var l=BY[F.f04]||[];if(l.length)browse(c,l,'f04',1);else c.append(e('p','ap-empty',"Nothing here yet. We'll let you know when something's ready."));V.append(c)}}
 function vAssets(){fTabs('assets');var c=card();c.append(e('h2','ap-h2','Campaign assets'),e('p','ap-muted','Final publications, direct mail, videos and photos, ready to use. Pick a sprint, then a category.'));browse(c,BY[F.f05]||[],'f05',1);V.append(c)}
@@ -468,13 +468,14 @@ function withP(title,kick,lead,build,pre){head(kick,title,lead);if(pre)pre();var
  P=P||cget('p',3e5);(P?Promise.resolve({ok:true,me:P.me,co:P.co,can:P.can,team:P.team}):pcall({a:'pget'})).then(function(j){if(!j.ok)throw 0;P=j;delete j._st;cset('p',j);if(location.hash!=here)return;hold.remove();build()})
  .catch(function(x){if(x!='auth')hold.textContent='We could not load this page. Reload the page, or try again in a few minutes.'})}
 function lim(){return /(^|,)lo(,|$)/.test(ME.me.roles||'')}
-function meTab(){var t=(location.hash||'').slice(1);return hasRole()&&!lim()&&/^(company|team)$/.test(t)?t:'profile'}
+function meTab(){var t=(location.hash||'').slice(1);return hasRole()&&!lim()&&(/^(company|team)$/.test(t)||(t=='subscription'&&ME.me.docs))?t:'profile'}
 function meTabs(cur){if(!hasRole()||lim())return;var bar=e('div','ap-tabbar');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Profile');
- [['profile','My profile'],['company','My company'],['team','My team']].forEach(function(x){var b=e('button','ap-tb'+(cur==x[0]?' on':''),x[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',cur==x[0]?'true':'false');
+ [['profile','My profile'],['company','My company'],['team','My team']].concat(ME.me.docs?[['subscription','Subscription']]:[]).forEach(function(x){var b=e('button','ap-tb'+(cur==x[0]?' on':''),x[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',cur==x[0]?'true':'false');
   b.onclick=function(){if(x[0]==cur)return;try{history.replaceState(null,'',x[0]=='profile'?location.pathname:'#'+x[0])}catch(_){}route()};bar.append(b)});V.append(bar)}
 function mobContact(){var k=card('ap-mob');k.append(e('h2','ap-h2','Questions?'),contact());return k}
 function vMe(){var t=meTab(),pre=function(){meTabs(t)};
  if(t=='company')withP('My company','My company','How your company appears on our side, and what our newsroom follows for you.',function(){V.append(companyCard(),newsCard())},pre);
+ else if(t=='subscription'){head('Subscription','Subscription','Your plan, your services and how far we are with setting things up.');pre();V.append(subCard())}
  else if(t=='team')withP('My team','My team','The people at your company who work with us.',function(){V.append(teamCard())},pre);
  else withP('My profile','My profile','Keep your details up to date, so we reach you in the right way.',function(){V.append(profileCard());if(!lim())V.append(subsCard());V.append(permCard());if(UP)V.append(UP.devCard());V.append(mobContact())},pre)}
 var SEENK='yd-app-files-seen';
