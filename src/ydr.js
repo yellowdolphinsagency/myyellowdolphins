@@ -20,18 +20,19 @@ function funnelCard(sb,start){var F=sb.f||[],c=card();if(!F.length)return null;v
  var body=e('div','ap-funnel'),det=e('div','ap-det'),cc=e('p','ap-muted ap-mt'),open=-1;c.append(top,e('p','ap-muted','Click a stage for details.'),body,det,cc);
  function draw(){var i=+sel.value,x=F[i],pv=i>0?F[i-1]:null;pb.disabled=i==0;nb.disabled=i==F.length-1;body.replaceChildren();det.replaceChildren();
   var tf=e('div','ap-tofu'),tg=e('div','ap-tofug');tf.append(tag('TOFU','Awareness'));TOFU.forEach(function(t,j){var d=e('div','ap-tile');d.append(e('span',null,t[0]),e('b',null,nf(x[j+1])),e('span','ap-tsub',t[1]+(pv?' · prev. '+nf(pv[j+1]):'')));tg.append(d)});tf.append(tg);body.append(tf);
-  var drop=null,dl=0;BANDS.forEach(function(b,j){var v=x[j+5];if(j&&j<4){var p=x[j+4],pc=p?Math.round(v/p*100):null;body.append(e('div','ap-cv',pc==null?'–':pc+'% move on'));if(pc!=null&&(drop==null||pc<dl)){drop=j;dl=pc}}
+  var drop=null,dl=0,K=x[10];function cv(j){if(!K||!K[j-1])return null;return Math.min(100,Math.round(K[j]/K[j-1]*100))}BANDS.forEach(function(b,j){var v=x[j+5];if(j&&j<4){var pc=cv(j);body.append(e('div','ap-cv',pc==null?'–':pc+'% move on'));if(pc!=null&&(drop==null||pc<dl)){drop=j;dl=pc}}
    var band=e('button','ap-band '+b[3]+(open==j?' on':''));band.type='button';band.setAttribute('aria-expanded',open==j?'true':'false');band.style.width=(j<4?100-(j+1)*9:55)+'%';
    var l=e('div');l.append(tag(b[0],b[1]),e('span','ap-bs',b[2]+(pv?' · prev. month '+nf(pv[j+5]):'')));band.append(l,e('strong',null,nf(v)));band.onclick=function(){open=open==j?-1:j;draw()};body.append(band)});
   if(open>=0){var v=x[open+5],p=pv?pv[open+5]:null,bb=BANDS[open],up=x[open+4],sub=[];if(p!=null&&v!=null){var d=v-p;sub.push('Previous month '+nf(p)+' ('+(d>=0?'+':'')+nf(d)+')')}
-   if(open&&open<4&&up)sub.push(Math.round((v||0)/up*100)+'% of '+BANDS[open-1][1].toLowerCase()+' moved on');
+   if(open&&open<4&&cv(open)!=null)sub.push(nf(K[open])+' of the '+nf(K[open-1])+' '+BANDS[open-1][1].toLowerCase()+' that came in this month moved on ('+cv(open)+'%)');
    if(open>=3){var w=+x[8]||0,lo=+x[9]||0;if(w+lo)sub.push('Win rate '+Math.round(w/(w+lo)*100)+'% ('+nf(w)+' won, '+nf(lo)+' lost)')}
    det.append(e('b',null,bb[1]+' · '+x[0]+': '+nf(v)),e('p',null,BDEF[open]));if(sub.length)det.append(e('p','ap-muted',sub.join(' · ')))}
-  cc.textContent=drop==null?'Not enough data in '+x[0]+' for a conclusion yet.':'Biggest drop-off in '+x[0]+': from '+BANDS[drop-1][1].toLowerCase()+' to '+BANDS[drop][1].toLowerCase()+' ('+dl+'% move on).'}
+  cc.textContent=(drop==null?'Not enough data in '+x[0]+' for a conclusion yet.':'Biggest drop-off for the deals from '+x[0]+': from '+BANDS[drop-1][1].toLowerCase()+' to '+BANDS[drop][1].toLowerCase()+' ('+dl+'% move on).')+(K?' Move-on rates follow the deals that came in this month, so recent months are still in progress.':'')}
  sel.addEventListener('change',draw);pb.onclick=function(){sel.value=Math.max(0,+sel.value-1);draw()};nb.onclick=function(){sel.value=Math.min(F.length-1,+sel.value+1);draw()};draw();return c}
+function cohOf(x){var a=Array.isArray(x.ch)?x.ch:null;if(!a)return null;var z=a.filter(function(s){return s&&s.s===0})[0];if(!z)return null;var l=0,w=0;a.forEach(function(s){if(s&&s.s>=1&&s.s<=7){l+=+s.c||0;if(s.s==6)w=+s.c||0}});return[l,+z.r2||0,+z.r3||0,w]}
 function fromMon(mon,pi,sb){var ms=(Array.isArray(mon)?mon:[]).filter(function(x){return x&&/^\d{4}-\d{2}$/.test(x.m)}).sort(function(a,b){return a.m.localeCompare(b.m)}).slice(-6);if(!ms.length)return sb;
  var lab=function(m){return MON[+m.slice(5)-1]+' '+m.slice(0,4)},avg=function(x){return x&&x.o?Math.round((x.om!=null?+x.om:(+x.ov||0)/TM)/x.o):null},cur=ms[ms.length-1],prev=ms.length>1?ms[ms.length-2]:null,ok=sb&&sb.k||{};
- return{u:(pi&&pi.u)||new Date().toISOString().slice(0,10),f:ms.map(function(x){return[lab(x.m),x.r,x.v,x.s,x.c,x.l,x.cv,x.o,x.w,x.lo]}),
+ return{u:(pi&&pi.u)||new Date().toISOString().slice(0,10),f:ms.map(function(x){return[lab(x.m),x.r,x.v,x.s,x.c,x.l,x.cv,x.o,x.w,x.lo,cohOf(x)]}),
   k:{conv:cur.cv,conv_prev:prev?prev.cv:null,opp:cur.o,opp_prev:prev?prev.o:null,pipe:pi&&pi.v!=null?pi.v:ok.pipe,open:pi&&pi.o!=null?pi.o:ok.open,pm:pi&&pi.m!=null?pi.m:null,pw:pi&&pi.w!=null?pi.w:null,pwm:pi&&pi.wm!=null?pi.wm:null,avg:avg(cur),avg_prev:avg(prev)}}}
 var BDEF=['New deals added to your CRM.','Deals that reached 2. Discovery for the first time.','Deals that reached 3. Sprint Plan for the first time.','Deals that moved to 6. Won.','Deals that moved to 7. Lost. Lost deals leave the funnel.'];
 var RTAB='funnel',FSTART=null;
