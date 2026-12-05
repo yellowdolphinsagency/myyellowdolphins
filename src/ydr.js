@@ -1,5 +1,5 @@
 window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA,histData=H.histData,teamData=H.teamData,cnData=H.cnData,canCn=H.canCn,cnView=H.cnView,cnChip=H.cnChip,cnWhen=H.cnWhen,cnCss=H.cnCss;
-var SN=[],SMW=[],TM=1,SE=null;function setOv(j){j=j||{};SE=j.se&&typeof j.se=='object'&&Array.isArray(j.se.m)?j.se:null;SN=Array.isArray(j.sn)?j.sn:[];SMW=Array.isArray(j.smw)?j.smw:[];TM=j.pi&&+j.pi.t>1?+j.pi.t:1;
+var SN=[],SMW=[],TM=1,SE=null,ML=null;function setOv(j){j=j||{};SE=j.se&&typeof j.se=='object'&&Array.isArray(j.se.m)?j.se:null;ML=j.ml&&typeof j.ml=='object'&&j.ml.mon&&typeof j.ml.mon=='object'&&Object.keys(j.ml.mon).length?j.ml:null;SN=Array.isArray(j.sn)?j.sn:[];SMW=Array.isArray(j.smw)?j.smw:[];TM=j.pi&&+j.pi.t>1?+j.pi.t:1;
  BANDS[1][2]='Reached '+sname(2);BANDS[2][2]='Reached '+sname(3);BANDS[3][2]='Moved to '+sname(6);BANDS[4][2]='Moved to '+sname(7);
  BDEF[1]='Deals that reached '+sname(2)+' for the first time.';BDEF[2]='Deals that reached '+sname(3)+' for the first time.';BDEF[3]='Deals that moved to '+sname(6)+'.';BDEF[4]='Deals that moved to '+sname(7)+'. Lost deals leave the funnel.'}
 function sname(n){var f=SN.filter(function(x){return x&&new RegExp('^\\s*'+n+'\\D').test(String(x.n||''))})[0];return f?String(f.n).trim():DSN[n-1]}
@@ -8,7 +8,7 @@ function smw(n){var f=SMW.filter(function(x){return x&&+x.s==n})[0];return f||nu
 function pm(v){return TM>1&&v!=null?' · '+eur(Math.round(v))+' per month':''}
 var DSN=['Stage 1','Stage 2','Stage 3','Stage 4','Stage 5','Stage 6 (won)','Stage 7 (lost)'];
 function kpiCard(sb,links){var k=sb.k||{},c=card();c.append(e('h2','ap-h2','This month'),e('p','ap-muted','Updated '+day(sb.u)+'.'));var g=e('div','ap-kpis');
- [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'week','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'week','See per week'],['Pipeline value',eur(k.pipe),(TM>1&&k.pm!=null?eur(k.pm)+' per month · ':'')+nf(k.open)+' open deals','pipe','See by stage'],['Weighted pipeline',eur(k.pw),(TM>1&&k.pwm!=null?eur(k.pwm)+' per month · ':'')+'Weighted by win chance','pipe','See by stage'],[TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'pipe','See by month']].concat(SE&&SE.m.length&&SE.d28?[['Clicks from Google',nf(SE.d28.c),'Last 28 days · previous '+nf(SE.p28?SE.p28.c:null),'search','See search']]:[]).forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
+ [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'week','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'week','See per week'],['Pipeline value',eur(k.pipe),(TM>1&&k.pm!=null?eur(k.pm)+' per month · ':'')+nf(k.open)+' open deals','pipe','See by stage'],['Weighted pipeline',eur(k.pw),(TM>1&&k.pwm!=null?eur(k.pwm)+' per month · ':'')+'Weighted by win chance','pipe','See by stage'],[TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'pipe','See by month']].concat(SE&&SE.m.length&&SE.d28?[['Clicks from Google',nf(SE.d28.c),'Last 28 days · previous '+nf(SE.p28?SE.p28.c:null),'search','See search']]:[]).concat(ML&&mlTile()?[mlTile()]:[]).forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
   if(links){var a=e('a','ap-more ap-tl',x[4]+' →');a.href='/app/results#'+x[3];t.append(a)}g.append(t)});c.append(g);
  if(links){var r=e('div','ap-row'),a=e('a','ap-more','All results');a.href='/app/results';r.append(a);c.append(r)}return c}
 var TOFU=[['Reach','LinkedIn impressions'],['Website visits','Identified companies'],['Signals','Target accounts and people'],['New contacts','Added to the Marketing CRM']];
@@ -95,6 +95,7 @@ function defCard(soc){var c=card(),dl3=e('dl','ap-defs');c.append(e('h2','ap-h2'
  var wp=[1,2,3,4,5].map(function(n){var p=sprob(n);return p==null?null:sname(n)+' '+p+'%'}).filter(Boolean);
  var D=[['Lead','A new deal in your Marketing CRM.'],['Conversation','A deal reaches '+sname(2)+' for the first time.'],['Opportunity','A deal reaches '+sname(3)+' for the first time.'],['Won','A deal moves to '+sname(6)+'.'],['Lost','A deal moves to '+sname(7)+'.'],['Weighted pipeline','Each open deal counts for its amount times the win chance of its stage'+(wp.length?' ('+wp.join(', ')+')':'')+'. You set the win chances per stage in your Marketing CRM.']];if(TM>1)D.push(['Monthly amounts','The deal amount divided by the deal term in months.']);D.push(['Reach','Impressions of LinkedIn posts by your company page and employees.'],['Website visits','Companies we identified on your website.'],['Signals','Target accounts and people that show buying signals, such as website visits, LinkedIn engagement, conversations and company changes. Your own team is left out.']);
  if(SE)D.push(['Clicks from Google','Clicks on your website in Google Search results. The last three days are not final yet, so they are left out.'],['Impressions','How often your website showed up in Google Search results.'],['CTR','Clicks divided by impressions.'],['Avg. position','The average position of your website in Google Search results. Lower is better: 1 is the top result.']);if(SE&&SE.ga)D.push(['Visits','Sessions on your website, from all sources.'],['Engaged visits','Visits that lasted longer than 10 seconds, viewed two or more pages, or led to a conversion.'],['Conversions','Actions on your website that count as a result, such as a form you sent us or a meeting you booked.'],['From AI assistants','Visits that came from an AI assistant, such as ChatGPT, Perplexity, Gemini, Copilot or Claude.']);
+ if(ML)D.push(['Emails delivered','Emails that reached the inbox server of the recipient.'],['Open rate','Unique opens divided by emails delivered. Includes automatic opens by Apple Mail and security scanners.'],['Click rate','People who clicked at least one link, divided by emails delivered.'],['Click-to-open','People who clicked, divided by people who opened.'],['Unsubscribe rate','Unsubscribes divided by emails delivered.'],['Bounce rate','Emails that could not be delivered (bounced, blocked or an invalid address), divided by emails sent.'],['Email clicks','On your Overview: people who clicked a link in any email this month, with the click rate and new contacts minus unsubscribes.'],['Campaigns, Automations, Transactional','Campaigns are newsletters and one-off mailings. Automations are emails sent by your automation flows. Transactional emails are triggered one by one, such as confirmations. Sign-in codes for my.YellowDolphins are left out.']);
  if(soc)D.push(['Engagement rate','Reactions, comments and reposts divided by impressions.']);D.push(['Updates','Every night. The Overview shows the same numbers.']);
  D.forEach(function(d){var w=e('div');w.append(e('dt',null,d[0]),e('dd',null,d[1]));dl3.append(w)});c.append(dl3);return c}
 var SF=[['web','Website visits','Companies and people we identified on your website.'],['li','LinkedIn engagement','Likes, comments, follows, profile visits and connection requests.'],['cv','Conversations','Messages, replies and meetings.'],['ad','Ads and campaigns','Engagement with your ads and campaigns.'],['co','Company changes','Job openings, new hires and leavers at accounts.']];
@@ -200,12 +201,62 @@ function searchCards(S){sCss();var out=[],c=card(),d=S.d28||{},p=S.p28||{},M=arr
   var src=arr(S.ga.src);if(src.length)a.append(e('p','ap-src','AI assistants that sent visitors: '+src.map(function(r){return String(r[0])+' ('+nf(r[1])+')'}).join(', ')+'.'));
   a.append(e('h3','ap-h3 ap-sh','By month'),table(['Month','Visits','Engaged','Conversions','From AI assistants'],G.slice().reverse().map(function(x){return[mlab(x.ym),nf(x.s),nf(x.e),nf(x.k),nf(x.ai)]})));out.push(a)}
  return out}
+var MTYPE='all',MTN=[['all','All email'],['c','Campaigns'],['a','Automations'],['t','Transactional']];
+function mlOk(x){return x&&typeof x=='object'&&x.mon&&typeof x.mon=='object'}
+function mlMon(){return Object.keys(ML.mon).sort()}
+function mlGet(m,t){var o=ML.mon[m]||{},r={s:0,d:0,uo:0,uc:0,b:0,u:0,sp:0};
+ function add(x,sent){if(!x)return;r.s+=+(sent?x[sent]:x.s)||0;r.d+=+x.d||0;r.uo+=+x.uo||0;r.uc+=+x.uc||0;r.b+=(+x.hb||0)+(+x.sb||0)+(+x.bl||0)+(+x.iv||0);r.u+=+x.u||0;r.sp+=+x.sp||0}
+ if(t=='all'||t=='c')add(o.c);if(t=='all'||t=='a')add(o.a);if(t=='all'||t=='t')add(o.t,'r');r.nc=+o.nc||0;return r}
+function rt(a,b){return b?Math.min(1,a/b):null}
+function pp(a,b){if(a==null||b==null)return'';var d=Math.round((a-b)*1000)/10;if(Math.abs(d)<0.1)return' · same as before';return' · '+(d>0?'up ':'down ')+Math.abs(d).toLocaleString('en-GB')+' pt'}
+function mlCss(){if(document.getElementById('ap-mlcss'))return;var st=e('style');st.id='ap-mlcss';st.textContent='.ap-mtype{margin:0 0 4px}.ap-ins{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.ap-ins li{background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;line-height:22px;border-left:4px solid var(--navy)}.ap-ins li.g{border-left-color:#1E6B3A}.ap-ins li.o{border-left-color:#F19034}.ap-ins li.r{border-left-color:#B42318}.ap-sb.alt i{background:#F19034}.ap-sb.alt:last-child i{background:#F3A15C}';document.head.append(st)}
+function mlTile(){if(!mlOk(ML))return null;var M=mlMon();if(!M.length)return null;var L=M[M.length-1],P=M.length>1?M[M.length-2]:null,a=mlGet(L,'all'),p=P?mlGet(P,'all'):null;
+ return['Email clicks',nf(a.uc),(a.d?pct(rt(a.uc,a.d))+' click rate · ':'')+(a.nc-a.u>=0?'+':'')+nf(a.nc-a.u)+' net contacts','mail','See mailing']}
+function mailCards(){sCss();mlCss();var out=[],M=mlMon(),c=card();
+ c.append(e('h2','ap-h2','Email at a glance'),e('p','ap-muted','All email from your Marketing CRM, updated every night'+(ML.u?' (last update '+day(ML.u)+')':'')+'. Sign-in codes for my.YellowDolphins are left out.'));
+ var tb=e('div','ap-tabbar ap-mtype');tb.setAttribute('role','tablist');tb.setAttribute('aria-label','Type of email');c.append(tb);var body=e('div');c.append(body);out.push(c);
+ var x2=card(),x3=card(),x4=card();out.push(x2,x3,x4);
+ function draw(){tb.replaceChildren();MTN.forEach(function(t){var b=e('button','ap-tb'+(MTYPE==t[0]?' on':''),t[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',MTYPE==t[0]?'true':'false');b.onclick=function(){MTYPE=t[0];draw()};tb.append(b)});
+  body.replaceChildren();x2.replaceChildren();x3.replaceChildren();x4.replaceChildren();
+  var L=M[M.length-1],P=M.length>1?M[M.length-2]:null,a=mlGet(L,MTYPE),p=P?mlGet(P,MTYPE):{s:0,d:0,uo:0,uc:0,b:0,u:0,sp:0},LL=mlab(L)+' so far',PL=P?mlab(P):'';
+  var g=e('div','ap-kpis'),orr=rt(a.uo,a.d),cr=rt(a.uc,a.d),ctor=rt(a.uc,a.uo),ur=rt(a.u,a.d),br=rt(a.b,a.s||a.d);
+  sTile(g,'Emails delivered',nf(a.d),LL+(P?' · '+PL+' '+nf(p.d):''));
+  sTile(g,'Open rate',pct(orr),'Unique opens'+pp(orr,rt(p.uo,p.d)));
+  sTile(g,'Click rate',pct(cr),'Unique clicks '+nf(a.uc)+pp(cr,rt(p.uc,p.d)));
+  sTile(g,'Click-to-open',pct(ctor),'Clicks among openers'+pp(ctor,rt(p.uc,p.uo)));
+  sTile(g,'Unsubscribe rate',pct(ur),nf(a.u)+' unsubscribed'+pp(ur,rt(p.u,p.d)));
+  sTile(g,'Bounce rate',pct(br),nf(a.b)+' not delivered'+pp(br,rt(p.b,p.s||p.d)));
+  if(MTYPE=='all')sTile(g,'New contacts',nf(a.nc),'Net '+(a.nc-a.u>=0?'+':'')+nf(a.nc-a.u)+' after unsubscribes');
+  body.append(g);
+  var ins=[],ny=M.slice(-13),tot=ny.map(function(m){return mlGet(m,MTYPE)});
+  if(P&&cr!=null&&rt(p.uc,p.d)!=null){var d=cr-rt(p.uc,p.d);if(Math.abs(d)>=0.005)ins.push([d>0?'g':'o','Your click rate is '+(d>0?'up ':'down ')+(Math.round(Math.abs(d)*1000)/10).toLocaleString('en-GB')+' points compared with '+PL+'.'])}
+  if(br!=null&&br>0.02)ins.push(['r','More than 2% of your emails bounced this month. Time to clean up the addresses in your Marketing CRM.']);
+  if(ur!=null&&ur>0.005)ins.push(['o','Unsubscribes are above 0.5% this month. Check whether the frequency and the topics still fit your audience.']);
+  if(a.sp>0)ins.push(['r',nf(a.sp)+(a.sp==1?' person':' people')+' marked an email as spam this month. Keep an eye on this: it hurts delivery for everyone on your list.']);
+  var best=null;tot.forEach(function(r,i){var v=rt(r.uc,r.d);if(r.d>=10&&v!=null&&(!best||v>best[1]))best=[ny[i],v]});if(best&&best[0]!=L)ins.push(['g','Your best month for clicks was '+mlab(best[0])+', with a click rate of '+pct(best[1])+'.']);
+  if(MTYPE=='all'&&a.nc>0)ins.push(['g',nf(a.nc)+' new '+(a.nc==1?'contact':'contacts')+' joined your Marketing CRM this month.']);
+  if(!ins.length)ins.push(['','Nothing that needs your attention right now.']);
+  var ul=e('ul','ap-ins');ins.slice(0,4).forEach(function(i){ul.append(e('li',i[0],i[1]))});body.append(e('h3','ap-h3 ap-sh','What stands out'),ul);
+  body.append(e('p','ap-src','Opens include automatic opens by Apple Mail and some security scanners, so the open rate runs high. Clicks are the better sign of real interest.'));
+  var MS=ny.map(function(m,i){var r=tot[i];return{ym:m,d:r.d,uc:r.uc,nc:r.nc,u:r.u}});
+  x2.append(e('h2','ap-h2','By month'),e('p','ap-muted','The last 13 months. The latest month is still running.'),e('h3','ap-h3 ap-sh','Emails delivered'),sBars(MS,'d','delivered'),e('h3','ap-h3 ap-sh','Unique clicks'),sBars(MS,'uc','clicks'));
+  x2.append(table(['Month','Delivered','Open rate','Click rate','Unsubscribed','Not delivered'],ny.slice().reverse().map(function(m,i){var r=tot[tot.length-1-i];return[mlab(m),nf(r.d),pct(rt(r.uo,r.d)),pct(rt(r.uc,r.d)),nf(r.u),nf(r.b)]})));
+  if(MTYPE=='all'){x2.append(e('h3','ap-h3 ap-sh','Contacts in and out'),table(['Month','New contacts','Unsubscribed','Net'],ny.slice().reverse().map(function(m,i){var r=tot[tot.length-1-i];return[mlab(m),nf(r.nc),nf(r.u),(r.nc-r.u>=0?'+':'')+nf(r.nc-r.u)]})))}
+  if(MTYPE=='all'||MTYPE=='c'){var C=arr(ML.camps);x3.append(e('h2','ap-h2','Campaigns'),e('p','ap-muted','Newsletters and one-off mailings in the last 13 months, best click rate first.'));
+   if(!C.length)x3.append(e('p','ap-empty','No campaigns sent in the last 13 months.'));else x3.append(table(['Campaign','Sent','Delivered','Open rate','Click rate','Unsubscribed'],C.slice().sort(function(p1,p2){return(rt(p2.uc,p2.d)||0)-(rt(p1.uc,p1.d)||0)}).slice(0,15).map(function(r){return[String(r.sj||r.n),day(r.dt),nf(r.d),pct(rt(r.uo,r.d)),pct(rt(r.uc,r.d)),nf(r.u)]})))}
+  if(MTYPE=='all'||MTYPE=='a'){var W={};ny.forEach(function(m){var o=ML.mon[m]||{};arr(o.a&&o.a.w).forEach(function(w){var k=String(w.i),z=W[k]||(W[k]={n:w.n,d:0,uo:0,uc:0,u:0});z.d+=+w.d||0;z.uo+=+w.uo||0;z.uc+=+w.uc||0;z.u+=+w.u||0})});
+   var WL=Object.keys(W).map(function(k){return W[k]}).sort(function(p1,p2){return p2.d-p1.d});x4.append(e('h2','ap-h2','Automations'),e('p','ap-muted','Emails your automations sent in the last 13 months.'));
+   x4.append(WL.length?table(['Automation','Delivered','Open rate','Click rate','Unsubscribed'],WL.map(function(r){return[String(r.n).replace(/^.*\s-\s[A-Za-z]+\s-\s(?:[A-Z]+:\s*)?/,'').replace(/^\d+\s+[A-Z]+:\s*/,'')||String(r.n),nf(r.d),pct(rt(r.uo,r.d)),pct(rt(r.uc,r.d)),nf(r.u)]})):e('p','ap-empty','Your automations did not send email in the last 13 months.'))}
+  [x2,x3,x4].forEach(function(z){z.hidden=!z.childNodes.length})}
+ draw();
+ var Ls=arr(ML.lists),lc=card();lc.append(e('h2','ap-h2','Your audience'),e('p','ap-muted',nf(ML.total)+' contacts in your Marketing CRM.'));if(Ls.length)lc.append(table(['List','Contacts'],Ls.map(function(l){return[String(l.n),nf(l.c)]})));out.push(lc);
+ return out}
 function vResults(){head('Results','Your results','What we measure for you, updated every night.');
  var bar=e('div','ap-tabbar'),box=e('div');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Results');V.append(bar,box);box.append(e('p','ap-muted','Loading your results…'));
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results show up here as soon as we publish them.'));box.replaceChildren(n);return}
   setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr);
-  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(SE)T.push(['search','Search']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);T.push(['def','Definitions']);
+  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);T.push(['def','Definitions']);
   var h0=(location.hash||'').slice(1);if(h0=='month')h0='pipe';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
@@ -216,6 +267,7 @@ function vResults(){head('Results','Your results','What we measure for you, upda
    else if(RTAB=='week')box.append(weekCard(arr(j.wk)));
    else if(RTAB=='pipe')box.append(pipeCard(arr(j.st),j.pi,ms),monthCard(ms,go));
    else if(RTAB=='search')searchCards(SE).forEach(function(x){box.append(x)});
+   else if(RTAB=='mail')mailCards().forEach(function(x){box.append(x)});
    else if(RTAB=='use')useCard(box);
    else if(RTAB=='appr')apprCard(box);
    else box.append(defCard(soc));FSTART=null}
