@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.21.0',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.22.0',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq'];
@@ -593,14 +593,20 @@ function markSeen(){try{localStorage.setItem(SEENK,String(Date.now()))}catch(_){
 function badge(k,n){(LINKS[k]||[]).forEach(function(a){var b=a.querySelector('.ap-badge');if(!b)return;b.textContent=n>0?(n>9?'9+':String(n)):'';b.hidden=!(n>0);if(n>0)b.setAttribute('aria-label',n+' new');else b.removeAttribute('aria-label')})}
 function newFiles(){var t=seenAt();return(ME.files||[]).filter(function(f){var m=Date.parse(f.modifiedTime||'');return m&&m>t}).length}
 function badges(){if(!ME)return;badge('files',newFiles());badge('approve',(APN!=null?APN:+(ME.open&&ME.open.approve)||0)+(TKN||0))}
-function route(){var r=PAGE=='home'?'overview':PAGE;if(ME&&lim()&&r!='me'){location.replace('/app/me');return}if(!VIEWS[r]){location.replace('/app/home');return}
+function holdView(){var h=ME.hold||{},co=ME.me.co||'your company';V.replaceChildren();document.title='On hold · my.YellowDolphins';
+ head('On hold · kitchen','Your kitchen is on hold',h.f?'We paused my.YellowDolphins for '+co+' because of an open payment. As soon as it is settled, everyone on your team has full access again.':'We paused my.YellowDolphins for '+co+' for now. Your finance contact knows what to do. As soon as it is sorted, you have full access again.');
+ if(!h.f)return;var c=card(),a=h.a!=null&&h.a!==''&&!isNaN(+h.a)?'€'+(+h.a).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'',n=String(h.n||'').trim();
+ c.append(e('h2','ap-h2','How to pay'),e('p',null,'Please transfer '+(a||'the open amount')+' right away, stating '+(n?'invoice number(s) '+n:'the invoice number(s)')+', to:'));
+ var dl3=e('dl','ap-defs');[['Account','YellowDolphins Agency B.V.'],['IBAN','NL96 INGB 0121 0140 37'],['BIC','INGBNL2A']].forEach(function(d){var w=e('div');w.append(e('dt',null,d[0]),e('dd',null,d[1]));dl3.append(w)});c.append(dl3);
+ var q=e('p','ap-muted'),m=e('a',null,'hello@yellowdolphins.io'),w=e('a',null,'WhatsApp us at +31 85 333 4347');m.href='mailto:hello@yellowdolphins.io';w.href='https://wa.me/31853334347';w.target='_blank';w.rel='noopener';q.append('Got questions? Reach out via ',m,' or ',w,'.');c.append(q);V.append(c);invTab(V)}
+function route(){if(ME&&ME.hold){holdView();return}var r=PAGE=='home'?'overview':PAGE;if(ME&&lim()&&r!='me'){location.replace('/app/me');return}if(!VIEWS[r]){location.replace('/app/home');return}
  var nk=/^(assets|from-you)$/.test(r)?'files':r;Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){if(k==nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
  if(MORE){if(r=='me')MORE.setAttribute('aria-current','page');else MORE.removeAttribute('aria-current')}
  if(!ME)return;if(nk=='files'){if(PSEEN==null)PSEEN=seenAt();markSeen()}badges();V.replaceChildren();VIEWS[r]();document.title=(r=='overview'?'Overview':(r=='me'?{profile:'My profile',company:'My company',team:'My team'}[meTab()]:({assets:'Campaign assets','from-you':'From you'}[r]||NAV.filter(function(n){return n[0]==r})[0][1])))+' · my.YellowDolphins';window.scrollTo(0,0)}
 window.addEventListener('hashchange',function(){if(PAGE=='me'||PAGE=='files')route()});route();
-var MC=cget('me',3e5);(MC?Promise.resolve(MC):post({a:'me',s:S}).then(json)).then(function(j){if(j._st==401||j.reason=='auth'){toLogin('Your session has ended. Sign in again.');return}if(!j.ok||!j.me)throw 0;
+var MC=cget('me',3e5);(MC?Promise.resolve(MC):post({a:'me',s:S}).then(json)).then(function(j){if(j._st==401||j.reason=='auth'){toLogin('Your session has ended. Sign in again.');return}if(j.reason=='noaccess'){try{CK.forEach(cdel);sessionStorage.removeItem(SK)}catch(_){}location.replace('/app/no-access');return}if(!j.ok||!j.me)throw 0;
  if(!MC){delete j._st;cset('me',j)}ME=j;F=j.folders||{};BY={};DIRS={};(Array.isArray(j.dirs)?j.dirs:[]).forEach(function(d){if(d&&d.id)DIRS[d.id]=d});(j.files||[]).forEach(function(f){place(f);if(f._top)(BY[f._top]=BY[f._top]||[]).push(f)});
- b1.co.textContent=b2.co.textContent=j.me.co||'';if(lim()){Object.keys(LINKS).forEach(function(k){if(k!='me')LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})})}route();
+ b1.co.textContent=b2.co.textContent=j.me.co||'';if(j.hold){Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})});if(MORE)(MORE.parentNode.tagName=='LI'?MORE.parentNode:MORE).hidden=true;route();return}if(lim()){Object.keys(LINKS).forEach(function(k){if(k!='me')LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})})}route();
  var AC=cget('apn',3e5);if(AC!=null&&!AX){APN=AC;badges()}else if(!AX)acall({a:'apl'}).then(function(k){if(k.ok){APN=(Array.isArray(k.items)?k.items:[]).filter(function(x){return x&&x.id&&x.s=='open'}).length;cset('apn',APN);badges()}}).catch(function(){})
 if(!lim())tkData().then(function(){badges()}).catch(function(){});if(!IMP)vaInit();
 }).catch(function(){V.replaceChildren(e('p','ap-lead','We could not load my.YellowDolphins. Reload the page, or try again in a few minutes.'))});
