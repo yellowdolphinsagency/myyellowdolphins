@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.25.0',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.25.1',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq'];
@@ -609,7 +609,7 @@ function holdView(){var h=ME.hold||{},co=ME.me.co||'your company';V.replaceChild
 function route(){if(ME&&ME.hold){holdView();return}var r=PAGE=='home'?'overview':PAGE;if(ME&&lim()&&r!='me'){location.replace('/app/me');return}if(!VIEWS[r]){location.replace('/app/home');return}
  var nk=/^(assets|from-you)$/.test(r)?'files':r;Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){if(k==nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
  if(MORE){if(r=='me')MORE.setAttribute('aria-current','page');else MORE.removeAttribute('aria-current')}
- if(!ME)return;if(nk=='files'){if(PSEEN==null)PSEEN=seenAt();markSeen()}badges();V.replaceChildren();VIEWS[r]();document.title=(r=='overview'?'Overview':(r=='me'?{profile:'My profile',company:'My company',team:'My team'}[meTab()]:({assets:'Campaign assets','from-you':'From you'}[r]||NAV.filter(function(n){return n[0]==r})[0][1])))+' · my.YellowDolphins';window.scrollTo(0,0)}
+ if(!ME)return;if(nk=='files'){if(PSEEN==null)PSEEN=seenAt();markSeen()}badges();V.replaceChildren();VIEWS[r]();document.title=(r=='overview'?'Overview':(r=='me'?({profile:'My profile',company:'My company',team:'My team',subscription:'Subscription'}[meTab()]||'My profile'):({assets:'Campaign assets','from-you':'From you'}[r]||NAV.filter(function(n){return n[0]==r})[0][1])))+' · my.YellowDolphins';window.scrollTo(0,0)}
 window.addEventListener('hashchange',function(){if(PAGE=='me'||PAGE=='files')route()});route();
 var MC=cget('me',9e5);(MC?Promise.resolve(MC):post({a:'me',s:S,g:cget('gp',864e5)?0:1}).then(json)).then(function(j){if(j._st==401||j.reason=='auth'){toLogin('Your session has ended. Sign in again.');return}if(j.reason=='noaccess'){try{CK.forEach(cdel);sessionStorage.removeItem(SK)}catch(_){}location.replace('/app/no-access');return}if(!j.ok||!j.me)throw 0;
  if(!MC){delete j._st;cset('me',j)}ME=j;F=j.folders||{};BY={};DIRS={};(Array.isArray(j.dirs)?j.dirs:[]).forEach(function(d){if(d&&d.id)DIRS[d.id]=d});(j.files||[]).forEach(function(f){place(f);if(f._top)(BY[f._top]=BY[f._top]||[]).push(f)});
