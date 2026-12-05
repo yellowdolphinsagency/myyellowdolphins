@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.28.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.28.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -359,9 +359,7 @@ function cnNew(done){var ro=!!IMP,P=pop('Request consent',true),f=e('form');f.no
  function fld(lab,el,hint){var w=e('div','ap-fld'),id='cn'+Math.random().toString(36).slice(2,8),l=e('label','ap-l',lab);l.htmlFor=el.id=id;w.append(l,el);if(hint)w.append(e('p','ap-hint2',hint));return w}
  var em=e('input','ap-in');em.type='email';em.maxLength=120;em.placeholder='name@company.com';em.autocomplete='off';var fd=e('div','ap-found');fd.hidden=true;var w1=fld('Who is in the photo or video?',em);w1.append(fd);
  var ma=e('select','ap-in');[['','Choose'],['1','Short Video'],['2','Customer Case'],['3','Photography']].forEach(function(o){var x=e('option',null,o[1]);x.value=o[0];ma.append(x)});
- var LG='en',sg=e('div','ap-seg2');sg.setAttribute('role','group');[['en','English'],['nl','Nederlands']].forEach(function(o){var b=e('button',o[0]==LG?'on':'',o[1]);b.type='button';b.setAttribute('aria-pressed',o[0]==LG?'true':'false');b.onclick=function(){LG=o[0];Array.prototype.forEach.call(sg.children,function(c){c.classList.toggle('on',c==b);c.setAttribute('aria-pressed',c==b?'true':'false')})};sg.append(b)});
- var lgw=e('div','ap-fld'),lgl=e('span','ap-l','Language of the email');lgw.append(lgl,sg);
- var g=e('div','ap-tmg');g.append(fld('Material',ma),lgw);
+ var g=e('div','ap-tmg');g.append(fld('Material',ma));
  var uw=e('div','ap-fld'),ul=e('span','ap-l','Where may it be used?'),cb=e('div','ap-cbx'),U={};[['c','Campaigns'],['w','Website'],['s','Social media']].forEach(function(o){var l=e('label'),i=e('input');i.type='checkbox';U[o[0]]=i;l.append(i,document.createTextNode(o[1]));cb.append(l)});uw.append(ul,cb);
  var ds=e('textarea','ap-in ap-tmn');ds.maxLength=300;ds.rows=3;ds.placeholder='For example: photos and a short video from the customer interview at our office on 28 November.';var cnt=e('p','ap-cnt','0 of 300 characters');
  var wd=fld('Description (shown in the email)',ds);wd.append(cnt);ds.oninput=function(){cnt.textContent=ds.value.length+' of 300 characters'};
@@ -375,14 +373,14 @@ function cnNew(done){var ro=!!IMP,P=pop('Request consent',true),f=e('form');f.no
  f.append(w1,g,uw,wd,pw,nt,al,ft);
  if(ro){[em,ma,ds,sb].forEach(function(z){z.disabled=true});f.prepend(e('p','ap-hint2','You are viewing as '+IMP.n+'. Changes are off.'))}
  var FOUND='',LK=0;function look(){var v=em.value.trim().toLowerCase();if(!/^[a-z0-9._%+-]{1,64}@[a-z0-9.-]{1,190}\.[a-z]{2,24}$/.test(v)){fd.hidden=true;FOUND='';return}if(v==FOUND)return;var n=++LK;fd.hidden=false;fd.className='ap-found';fd.textContent='Looking this person up\u2026';
-  post({a:'cnf',s:S,e:v},CNHOOK).then(json).then(function(j){if(n!=LK)return;if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(j.ok&&j.f){FOUND=v;fd.className='ap-found ok';fd.textContent='Found in your Marketing CRM: '+(j.n||v)}else{FOUND='';fd.className='ap-found no';fd.textContent='Not in your Marketing CRM yet. Add this person there first, then try again.'}}).catch(function(){if(n==LK){fd.className='ap-found no';fd.textContent='We could not check this address right now.'}})}
+  post({a:'cnf',s:S,e:v},CNHOOK).then(json).then(function(j){if(n!=LK)return;if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(j.ok&&j.f){FOUND=v;fd.className='ap-found ok';fd.textContent='Found in your Marketing CRM: '+(j.n||v)+'. We email them in '+(j.l=='nl'?'Dutch':'English')+', the language set on their contact.'}else{FOUND='';fd.className='ap-found no';fd.textContent='Not in your Marketing CRM yet. Add this person there first, then try again.'}}).catch(function(){if(n==LK){fd.className='ap-found no';fd.textContent='We could not check this address right now.'}})}
  em.onblur=look;em.onkeydown=function(ev){if(ev.key=='Enter'){ev.preventDefault();look()}};
  f.addEventListener('input',function(){say('');P.dirty=true});
  f.onsubmit=function(ev){ev.preventDefault();if(ro)return;var v=em.value.trim().toLowerCase(),u=['c','w','s'].filter(function(k){return U[k].checked}).join(''),d=ds.value.replace(/[\u0000-\u001F]/g,' ').trim();
   if(FOUND!=v){look();say('Check the email address first. The person has to be in your Marketing CRM.');em.focus();return}
   if(!ma.value){say('Choose the material.');ma.focus();return}if(!u){say('Choose where it may be used.');return}if(!d){say('Add a short description. It shows in the email.');ds.focus();return}if(!SEL.length){say('Pick at least one photo or video.');return}
   sb.disabled=true;sb.textContent='Sending\u2026';say('');
-  post({a:'cnn',s:S,e:v,m:ma.value,u:u,l:LG,d:d.slice(0,300),f:SEL.join(',')},CNHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(!j.ok)throw j.reason||j._st;
+  post({a:'cnn',s:S,e:v,m:ma.value,u:u,d:d.slice(0,300),f:SEL.join(',')},CNHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(!j.ok)throw j.reason||j._st;
    cdel('cn');P.close();toast(['Consent request sent','We emailed them. Follow the status under Requests.']);done&&done()}).catch(function(z){if(z=='view')return;say(z=='details'||z==409?'Your company details are not complete yet. Ask YellowDolphins to add your city and privacy policy link, then try again.':z=='contact'?'This person is not in your Marketing CRM. Add them there first.':z=='files'?'One of the files cannot be used. Pick photos or videos from People Photos or People Videos.':z=='role'?'Only The One Approver and the sales contact can request consent.':z=='bad'||z==400?'Something in the form is not right. Check the fields and try again.':'Sending failed. Try again in a minute.')}).then(function(){sb.disabled=false;sb.textContent='Send request'})};
  em.focus()}
 function cnTrail(x){var ul=e('ul','ap-tl');function li(c,t,w){var l=e('li',c);l.append(document.createTextNode(t));if(w)l.append(e('small',null,w));ul.append(l)}
