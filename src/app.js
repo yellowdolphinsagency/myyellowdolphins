@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.28.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.28.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -367,7 +367,7 @@ function cnNew(done){var ro=!!IMP,P=pop('Request consent',true),f=e('form');f.no
  if(!PF.length)pw.append(e('p','ap-empty','No photos or videos in People Photos or People Videos yet. Once we add them, you can pick them here.'));
  PF.slice(0,60).forEach(function(x){var b=e('button','ap-pk'+(isVid(x)?' v':'')),u=safeUrl(x.thumbnailLink);b.type='button';b.title=x.name||'';b.setAttribute('aria-pressed','false');if(u)b.style.backgroundImage='url("'+u.replace(/=s\d+$/,'=s300').replace(/["\\]/g,'')+'")';b.append(e('span',null,x.name||''));
   b.onclick=function(){var i=SEL.indexOf(x.id);if(i>=0)SEL.splice(i,1);else{if(SEL.length>=10){say('Pick up to 10 files.');return}SEL.push(x.id)}b.classList.toggle('on',SEL.indexOf(x.id)>=0);b.setAttribute('aria-pressed',SEL.indexOf(x.id)>=0?'true':'false');say('')};pk.append(b)});pw.append(pk);
- var co=ME.me.co||'your company',nt=e('div','ap-note2');nt.append(document.createTextNode('We email this person on behalf of '),e('b',null,co),document.createTextNode((/\.$/.test(co)?'':'.')+' They approve or decline with one tap. You follow the status under Requests.'));nt.append(e('br'),document.createTextNode('The consent text names you as their contact, with your job title. If they reply to the email, it comes to you.'));
+ var co=ME.me.co||'your company',nt=e('div','ap-note2');nt.append(document.createTextNode('We email this person on behalf of '),e('b',null,co),document.createTextNode((/\.$/.test(co)?'':'.')+' They can approve or decline with one tap, and you can follow the status under Requests. The consent text names you as their contact, with your job title, so any reply to the email comes to you.'));
  var al=e('div','ap-al');al.setAttribute('role','alert');function say(t){al.textContent=t||'';al.classList.toggle('on',!!t)}
  var sb=e('button','ap-btn','Send request');sb.type='submit';var ft=e('div','ap-tmf');ft.append(sb);
  f.append(w1,g,uw,wd,pw,nt,al,ft);
