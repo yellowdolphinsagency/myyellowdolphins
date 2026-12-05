@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.24.1',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.25.0',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq'];
@@ -195,17 +195,22 @@ var STL={brevo_account_created:'Your CRM account',brevo_connected_to_techstack:'
 var STB=['myyld_access','google_drive_folders','slack_channel_created','brevo_account_created','brevo_connected_to_techstack','website_tracking','jortt_debtor_created','jortt_project_created'];
 var STS={social_engagement:['social_engagement_organisation','social_engagement_connected'],social_outreach:['social_outreach_workspace','social_outreach_sender','signal_workspace'],discovery_calls:['signal_workspace'],google_search_console:['google_search_console_access'],structural_seo___geo:['google_search_console_access'],google_business_profile:['google_business_profile_access'],google_ads:['google_ads_access'],linkedin_ads:['linkedin_ads_access']};
 function setupSteps(sv){var o=STB.slice();(sv||[]).forEach(function(k){(STS[k]||[]).forEach(function(x){if(o.indexOf(x)<0)o.push(x)})});return o}
-function subCard(){var c=card('ap-sub'),line=e('p','ap-muted','Loading your subscription…'),dl=e('dl','ap-facts'),sw=e('div');c.append(e('h2','ap-h2','Your subscription'),line,sw,dl);
- function fact(k,v){if(!v)return;var w=e('div');w.append(e('dt',null,k),e('dd',null,v));dl.append(w)}
- fact('Contract renewal date',ME.me.renew?day(ME.me.renew):'');fact('Current sprint',ME.me.spr?plab(String(ME.me.spr)):'');
- subData().then(function(j){line.textContent=j.box?'You are on Marketing in a Box '+j.box+'.':'Your subscription details will show up here soon.';
-  var sv=(j.sv||[]).filter(function(k){return SVL[k]}).sort(function(a,b){return SVL[a]<SVL[b]?-1:1});if(!sv.length)return;
+function subCard(){var c=card('ap-sub'),hd=e('div','ap-subhd'),kk=e('p','ap-subk','Marketing in a Box'),bx=e('p','ap-subbx','…'),st3=e('div','ap-subst'),sw=e('div');
+ hd.append(kk,bx,st3);c.append(e('h2','ap-h2','Your subscription'),hd,sw);
+ function stat(k,v){if(!v)return null;var w=e('div');w.append(e('span',null,k),e('b',null,v));st3.append(w);return w}
+ stat('Current sprint',ME.me.spr?plab(String(ME.me.spr)):'');stat('Renews on',ME.me.renew?day(ME.me.renew):'');
+ subData().then(function(j){if(j.box)bx.textContent=j.box;else{kk.textContent='Your subscription';bx.textContent='Coming soon';bx.classList.add('ap-subsoon')}
+  var sv=(j.sv||[]).filter(function(k){return SVL[k]}).sort(function(a,b){return SVL[a]<SVL[b]?-1:1});if(!sv.length)return;stat('Services',String(sv.length));
   var ch=e('div','ap-chips ap-svc');sv.forEach(function(k){ch.append(e('span','ap-chip',SVL[k]))});sw.append(e('h3','ap-h3 ap-svh','Services in your kitchen'),ch);
   var st=setupSteps(sv),have=j.st||[],done=st.filter(function(k){return have.indexOf(k)>=0}),pc=Math.round(100*done.length/st.length);if(pc>=100)return;
-  var k=e('div','ap-kit'),hd=e('div','ap-kith');hd.append(e('h3','ap-h3','Getting your kitchen ready'),e('span','ap-kitp',pc+'%'));
-  var pr=e('div','ap-prog'),fi=e('i');fi.style.width=Math.max(pc,3)+'%';pr.append(fi);
-  var ul=e('ul','ap-steps');done.concat(st.filter(function(k){return have.indexOf(k)<0})).forEach(function(x){var on=have.indexOf(x)>=0,li=e('li',on?'on':null);li.append(e('span','ap-stk',on?'\u2713':''),e('span',null,STL[x]||x));ul.append(li)});
-  k.append(hd,pr,e('p','ap-hint2',done.length+' of '+st.length+' steps done. We tick these off as we set things up.'),ul);sw.append(k)}).catch(function(z){if(z!='auth')line.remove()});
+  var k=e('div','ap-kit'),h=e('div','ap-kith');h.append(e('h3','ap-h3','Getting your kitchen ready'),e('span','ap-kitp',done.length+' of '+st.length+' steps'));
+  var pr=e('div','ap-prog'),fi=e('i');fi.style.width=Math.max(pc,3)+'%';pr.append(fi);k.append(h,pr);
+  var nx=st.filter(function(x){return have.indexOf(x)<0})[0];if(nx){var un=e('div','ap-upnx');un.append(e('span','ap-upnk','Up next'),e('b',null,STL[nx]||nx),e('span',null,"We're on it. We tick each step off as we set things up."));k.append(un)}
+  var seen={},groups=[['The basics',STB]];sv.forEach(function(x){if(STS[x])groups.push([SVL[x],STS[x]])});
+  groups.forEach(function(g){var l=g[1].filter(function(x){if(seen[x])return false;seen[x]=1;return true});if(!l.length)return;
+   var gw=e('div','ap-stg'),gd=l.filter(function(x){return have.indexOf(x)>=0}).length,gh=e('div','ap-stgh');gh.append(e('span',null,g[0]),e('span','ap-stgn',gd+'/'+l.length));
+   var ul=e('ul','ap-steps');l.forEach(function(x){var on=have.indexOf(x)>=0,li=e('li',on?'on':(x==nx?'nx':null));li.append(e('span','ap-stk',on?'✓':''),e('span',null,STL[x]||x));ul.append(li)});gw.append(gh,ul);k.append(gw)});
+  sw.append(k)}).catch(function(z){if(z!='auth'){bx.textContent='';kk.textContent='Your subscription details will show up here soon.'}});
  return c}
 function isOA(){return /(^|,)oa(,|$)/.test(ME&&ME.me&&ME.me.roles||'')}
 var RX=window.YDR?window.YDR({e:e,card:card,head:head,V:V,MON:MON,nf:nf,eur:eur,day:day,ovData:ovData,useData:useData,isOA:isOA,histData:histData,teamData:teamData}):null;
