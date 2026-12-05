@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.24.0',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.24.1',TEHOOK='/api/te',RQHOOK='/api/rq',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq'];
@@ -598,9 +598,9 @@ function badges(){if(!ME)return;badge('files',newFiles());badge('approve',(APN!=
 function holdView(){var h=ME.hold||{},co=ME.me.co||'your company';V.replaceChildren();document.title='On hold · my.YellowDolphins';
  head('On hold · kitchen','Your kitchen is on hold',h.f?'We paused my.YellowDolphins for '+co+' because of an open payment. As soon as it is settled, everyone on your team has full access again.':'We paused my.YellowDolphins for '+co+' for now. Your finance contact knows what to do. As soon as it is sorted, you have full access again.');
  if(!h.f)return;var c=card(),a=h.a!=null&&h.a!==''&&!isNaN(+h.a)?'€'+(+h.a).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'',n=String(h.n||'').trim();
- c.append(e('h2','ap-h2','How to pay'),e('p',null,'Please transfer '+(a||'the open amount')+' right away, stating '+(n?'invoice number(s) '+n:'the invoice number(s)')+', to:'));
- var dl3=e('dl','ap-defs');[['Account','YellowDolphins Agency B.V.'],['IBAN','NL96 INGB 0121 0140 37'],['BIC','INGBNL2A']].forEach(function(d){var w=e('div');w.append(e('dt',null,d[0]),e('dd',null,d[1]));dl3.append(w)});c.append(dl3);
- var q=e('p','ap-muted'),m=e('a',null,'hello@yellowdolphins.io'),w=e('a',null,'WhatsApp us at +31 85 333 4347');m.href='mailto:hello@yellowdolphins.io';w.href='https://wa.me/31853334347';w.target='_blank';w.rel='noopener';q.append('Got questions? Reach out via ',m,' or ',w,'.');c.append(q);V.append(c);invTab(V)}
+ c.classList.add('ap-pay');var pb=e('div','ap-payb');pb.append(e('b',null,'Payment overdue'),e('span',null,'Access is paused until this is settled.'));c.append(pb,e('h2','ap-h2','How to pay'),e('p',null,'Please transfer '+(a||'the open amount')+' right away, stating '+(n?'invoice number(s) '+n:'the invoice number(s)')+', to:'));
+ var dl3=e('dl','ap-defs');[['Account','YellowDolphins Agency B.V.'],['IBAN','NL96 INGB 0121 0140 37'],['BIC','INGBNL2A']].forEach(function(d){var w=e('div');w.append(e('dt',null,d[0]),e('dd',null,d[1]));dl3.append(w)});c.append(dl3);var q=e('p','ap-muted ap-payq'),m=e('a',null,'hello@yellowdolphins.io'),w=e('a',null,'WhatsApp us at +31 85 333 4347');m.href='mailto:hello@yellowdolphins.io';w.href='https://wa.me/31853334347';w.target='_blank';w.rel='noopener';q.append('Got questions? Reach out via ',m,' or ',w,'.');c.append(q);
+ V.append(c);invTab(V)}
 function route(){if(ME&&ME.hold){holdView();return}var r=PAGE=='home'?'overview':PAGE;if(ME&&lim()&&r!='me'){location.replace('/app/me');return}if(!VIEWS[r]){location.replace('/app/home');return}
  var nk=/^(assets|from-you)$/.test(r)?'files':r;Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){if(k==nk)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
  if(MORE){if(r=='me')MORE.setAttribute('aria-current','page');else MORE.removeAttribute('aria-current')}
