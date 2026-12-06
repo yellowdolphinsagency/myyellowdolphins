@@ -342,4 +342,12 @@ button.ap-band.ap-b5.on{outline:3px solid var(--ora);outline-offset:2px;box-shad
 .ap-tmf .ap-tmd{display:inline-flex;align-items:center;gap:6px}
 .ap-tmf .ap-tmcc{margin-left:auto;background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
 @media(max-width:520px){.ap-tm{padding:0}.ap-tmh{padding:16px}.ap-tmb{padding:4px 16px 0}.ap-tmf{padding:12px 16px}.ap-tmf .ap-btn{flex:1;padding:0 12px}.ap-tmk small{display:none}.ap-tmf .ap-tmcc{flex-basis:100%;margin:0;text-align:center}}
+.ap-tmm>summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;padding:14px 0 2px;min-height:32px}
+.ap-tmm>summary::-webkit-details-marker{display:none}
+.ap-tmm>summary .ap-kick{margin:0}
+.ap-tmm>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--kick);border-bottom:2px solid var(--kick);transform:rotate(45deg);margin:-4px 0 0 auto;transition:transform .15s}
+.ap-tmm[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.ap-tmms{font-size:12px;font-weight:700;color:#8A1C12;background:#FDECEA;border-radius:999px;padding:2px 8px}
+.ap-tmms:empty{display:none}
+.ap-tmm>summary:focus-visible{outline:3px solid #FEC800;outline-offset:2px;border-radius:6px}
 </style>
