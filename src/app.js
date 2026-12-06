@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.33.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.34.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -244,7 +244,7 @@ function vOverview(){var AW=cget('aw',864e5);if(AW==null){AW=lastSeen()?1:0;cset
  var slot=e('div');var g=e('div','ap-grid');g.append(slot,sprintCard());var below=e('div');V.append(g,below,latest());
  var hold=results();slot.append(hold);var here=location.hash;
  ovData().then(function(j){if(location.hash!=here)return;
-  if(j.pub&&Array.isArray(j.hot))hotSlot.append(hotCard(j.hot,j.hu));if(!j.pub)return;if(RX&&RX.setOv)RX.setOv(j);var sb=fromMon(j.mon,j.pi,j.sb);if(!sb)return;var fc=funnelCard(sb);if(fc){slot.replaceChildren(fc)}below.append(kpiCard(sb,1))}).catch(function(){})}
+  var cbn=connBanner(j);if(cbn)hotSlot.parentNode.insertBefore(cbn,hotSlot);if(j.pub&&Array.isArray(j.hot))hotSlot.append(hotCard(j.hot,j.hu));if(!j.pub)return;if(RX&&RX.setOv)RX.setOv(j);var sb=fromMon(j.mon,j.pi,j.sb);if(!sb)return;var fc=funnelCard(sb);if(fc){slot.replaceChildren(fc)}below.append(kpiCard(sb,1))}).catch(function(){})}
 var PSEEN=null;
 var FT=[['contracts','Contracts','/app/files#contracts'],['invoices','Invoices','/app/files#invoices'],['kitchen','From our kitchen','/app/files#kitchen'],['you','From you','/app/from-you'],['assets','Campaign assets','/app/assets'],['trash','Trash','/app/files#trash']];
 function fnew(l){var t=PSEEN||seenAt();return(l||[]).some(function(f){var m=Date.parse(f.modifiedTime||'');return m&&m>t})}
@@ -541,6 +541,27 @@ function stchip(v){var t=STAT[String(v||'')]||'Not started',c=e('span','ap-chip 
 function fact(dl,k,v){if(v===''||v==null)return;var d=e('div');d.append(e('dt',null,k));var dd=e('dd');if(typeof v=='string')dd.textContent=v;else dd.append(v);d.append(dd);dl.append(d)}
 function oaName(){var o=(P.team||[]).filter(function(p){return /(^|,)oa(,|$)/.test(p.r||'')&&!p.you})[0];return o?[o.fn,o.ln].join(' ').trim():''}
 function askOa(){var n=oaName();return n?'Ask '+n+', The One Approver of your company.':'Ask The One Approver of your company.'}
+function myConn(j){var me=((ME.me.fn||P&&P.me&&P.me.fn||'')+' '+(P&&P.me&&P.me.ln||'')).trim().toLowerCase(),f=(ME.me.fn||'').trim().toLowerCase();function pick(o){var L=(o&&Array.isArray(o.a)?o.a:[]).filter(function(x){return x&&!+x.c});var n=L.filter(function(x){return String(x.n||'').trim().toLowerCase()==me})[0];if(!n&&f)n=L.filter(function(x){return String(x.n||'').trim().toLowerCase().indexOf(f+' ')==0})[0];return n?String(n.s||''):''}return{pb:pick(j&&j.pbc),hr:pick(j&&j.hrc)}}
+function inProg(v){return ['2','3','4'].indexOf(String(v||''))>-1}
+function connCard(){var m=P.me,se=inProg(m.ss),so=inProg(m.os);if(!se&&!so)return null;var c=card('ap-conn');c.id='connect';
+ c.append(e('h2','ap-h2','Connect your LinkedIn'),e('p','ap-muted','A few steps, once. After that you work from here: we show your results and ask for your OK when it matters.'));var body=e('div');body.append(e('p','ap-muted','Checking your connections…'));c.append(body);
+ var CHK='<path d="M5 12l5 5 9-10"/>';
+ function step(n,t,d,st,act){var r=e('div','ap-cst '+(st=='done'?'ok':st=='warn'?'warn':'')),b=e('span','ap-csn');if(st=='done'){b.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+CHK+'</svg>';b.setAttribute('aria-label','Done')}else b.textContent=n;var x=e('div','ap-csx');x.append(e('b',null,t),e('p',null,d));if(act)x.append(act);r.append(b,x);return r}
+ function lnk(t,h,blank){var a=e('a','ap-btn ap-sm'+(blank?' ap-ghost':''),t);a.href=h;if(/^https:/.test(h)){a.target='_blank';a.rel='noopener'}return a}
+ function draw(j,ap){var s=myConn(j),w=e('div');
+  if(se){var g=e('div','ap-csg');g.append(e('h3','ap-h3','Social engagement'));
+   g.append(step(1,'Accept your invitation','Open the invitation email from our social platform and create your login.',s.pb&&s.pb!='n'?'done':'',s.pb&&s.pb!='n'?null:lnk('Open the platform','https://app.postbeam.ai',1)));
+   g.append(step(2,s.pb=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn',s.pb=='x'?'Your LinkedIn connection dropped. Sign in on the platform and connect it again; it takes a minute.':'Sign in on the platform and connect your LinkedIn profile. LinkedIn asks for your OK on its own screen.',s.pb=='c'?'done':s.pb=='x'?'warn':'',s.pb=='c'?null:lnk(s.pb=='x'?'Reconnect now':'Connect LinkedIn','https://app.postbeam.ai')));
+   g.append(step(3,'Teach it your voice','Answer a few questions so the posts we prepare sound like you. Do this once; you can update it any time.','',lnk('Start','https://app.postbeam.ai/training',1)));w.append(g)}
+  if(so){var h=e('div','ap-csg'),cs=ap?ap.s:'';h.append(e('h3','ap-h3','Social outreach'));
+   h.append(step(1,'Give your consent','We only reach out from your profile after you say yes. You can withdraw it at any time.',cs=='approved'?'done':'',cs=='approved'?null:(function(){var b=e('button','ap-btn ap-sm','Go to Permissions');b.type='button';b.onclick=function(){var p=document.getElementById('permissions');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})};return b})()));
+   h.append(step(2,s.hr=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn','We connect it together in a short call. You sign in to LinkedIn yourself, so your password stays with you.',s.hr=='c'?'done':s.hr=='x'?'warn':'',s.hr=='c'?null:lnk('Book a short call','https://meet.brevo.com/ernst-veen/30-minute-meeting')));w.append(h)}
+  var r=e('div','ap-row'),k=e('button','ap-btn ap-ghost ap-sm','Check again');k.type='button';k.onclick=function(){k.disabled=true;cdel('ov');OV=null;load().then(function(){k.disabled=false})};r.append(k,e('span','ap-muted ap-sm2','We check your connections every hour on working days.'));w.append(r);body.replaceChildren(w)}
+ function load(){var A=so?acall({a:'apl'}).then(function(j){return (j&&j.ok&&Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.k=='consent'}).sort(function(a,b){return String(b.ra||'').localeCompare(String(a.ra||''))})[0]||null}).catch(function(){return null}):Promise.resolve(null);
+  return Promise.all([ovData().catch(function(){return{}}),A]).then(function(v){draw(v[0],v[1])})}
+ load().then(function(){if(location.hash=='#connect')setTimeout(function(){c.scrollIntoView({behavior:'smooth',block:'start'})},50)});cssConn();return c}
+function cssConn(){if(document.getElementById('ap-conn-css'))return;var s=document.createElement('style');s.id='ap-conn-css';s.textContent='.ap-csg{margin:14px 0 6px}.ap-cst{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #E3E6EB}.ap-csn{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;background:#EEF1F5;color:#1D335B}.ap-cst.ok .ap-csn{background:#E3F4E8;color:#1E6B3A}.ap-cst.warn .ap-csn{background:#FDECDC;color:#A34F10}.ap-csx{flex:1;min-width:0}.ap-csx b{display:block;font-size:15px}.ap-csx p{margin:2px 0 8px;font-size:14px;line-height:21px;color:#3A4352}.ap-cst.ok .ap-csx p{margin-bottom:0}.ap-sm2{font-size:13px;margin-left:10px}a.ap-btn{text-decoration:none}.ap-connb{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:4px solid #F19034}';document.head.append(s)}
+function connBanner(j){if(lim())return null;var s=myConn(j);if(s.pb!='x'&&s.hr!='x')return null;cssConn();var c=card('ap-connb'),t=e('div');t.append(e('b',null,'Your LinkedIn needs to reconnect'),e('p','ap-muted',s.hr=='x'&&s.pb=='x'?'For social engagement and social outreach.':s.hr=='x'?'For social outreach.':'For social engagement.'));var a=e('a','ap-btn ap-sm','Fix it now');a.href='/app/me#connect';c.append(t,a);return c}
 function subsCard(){var m=P.me,c=card(),isOa=/(^|,)oa(,|$)/.test(m.roles||'');c.append(e('h2','ap-h2','My subscriptions'),e('p','ap-muted','The programs you take part in with us. Want to join or change something? '+(isOa?'Reply to any of our emails.':askOa())));
  var sg=e('div','ap-sub');var h=e('div','ap-subh');h.append(e('h3','ap-h3','Social engagement'),stchip(m.ss));sg.append(h,e('p','ap-hint2','You share posts from your own LinkedIn profile.'));var d1=e('dl','ap-facts');
  fact(d1,'First post',fdate(m.sf)||'Not yet');fact(d1,'Posts in the last 30 days',m.sp===''?'0':String(Math.round(+m.sp||0)));
@@ -670,7 +691,7 @@ function vMe(){var t=meTab(),pre=function(){meTabs(t)};
  if(t=='company')withP('My company','My company','How your company appears on our side, and what our newsroom follows for you.',function(){V.append(companyCard(),newsCard())},pre);
  else if(t=='subscription'){head('Subscription','Subscription','Your plan, your services and how far we are with setting things up.');pre();V.append(subCard())}
  else if(t=='team')withP('My team','My team','The people at your company who work with us.',function(){V.append(teamCard())},pre);
- else withP('My profile','My profile','Keep your details up to date, so we reach you in the right way.',function(){V.append(profileCard());if(!lim())V.append(subsCard());V.append(permCard());if(UP)V.append(UP.devCard());V.append(mobContact())},pre)}
+ else withP('My profile','My profile','Keep your details up to date, so we reach you in the right way.',function(){if(!lim()){var cc=connCard();if(cc)V.append(cc)}V.append(profileCard());if(!lim())V.append(subsCard());V.append(permCard());if(UP)V.append(UP.devCard());V.append(mobContact())},pre)}
 var SEENK='yd-app-files-seen';
 function seenAt(){try{var v=+localStorage.getItem(SEENK);if(v)return v}catch(_){}return Date.now()-14*864e5}
 function markSeen(){try{localStorage.setItem(SEENK,String(Date.now()))}catch(_){}}
