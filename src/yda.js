@@ -53,7 +53,7 @@ function special(x,oa,lo,done,nav){var bud=x.k=='budget',c=card('ap-apr');
  function go(d){var note=n.value.trim();if(/[<>{}\\]/.test(note)){box.textContent='Please leave out these characters: < > { } \\';box.className='ap-msg on';return}
   ok.disabled=no.disabled=true;box.className='ap-msg';
   call({a:'apd',id:x.id,d:d,note:note,ck:d=='approve'?String(CK.length):''}).then(function(j){if(!j.ok)throw j.reason||0;x.s=d=='approve'?'approved':'rejected';x.n=note;x.da=new Date().toISOString();done(x)})
-  .catch(function(z){if(z=='auth')return;no.disabled=false;sync();box.textContent=z=='denied'?'This was already handled. Reload the page to see the latest status.':'That did not work. Please try again in a minute.';box.className='ap-msg on'})}
+  .catch(function(z){if(z=='auth')return;no.disabled=false;sync();box.textContent=z=='denied'?'This was already handled. Reload the page to see the latest status.':'That didn’t work out. Try again in a minute.';box.className='ap-msg on'})}
  ok.onclick=function(){go('approve')};no.onclick=function(){go('reject')};return c}
 function item(x,oa,done,lo,nav){if(x.k=='budget'||x.k=='consent')return special(x,oa,lo,done,nav);var lib=x.src=='library',drv=x.src=='drive',c=card('ap-apr');c.append(e('p','ap-kick',drv?x.c:lib?'Post Library · for your team':'LinkedIn post'),e('h2','ap-h2',drv?String(x.t||'File'):clean(x.t)));
  if(drv){c.append(fileCard(x))}else{
@@ -70,11 +70,11 @@ function item(x,oa,done,lo,nav){if(x.k=='budget'||x.k=='consent')return special(
   if(/[<>{}\\]/.test(note)){box.textContent='Please leave out these characters: < > { } \\';box.className='ap-msg on';return}
   ok.disabled=no.disabled=true;box.className='ap-msg';
   call({a:'apd',id:x.id,d:d,note:note}).then(function(j){if(!j.ok)throw j.reason||0;x.s=d=='approve'?'approved':'rejected';x.n=note;x.da=new Date().toISOString();done(x)})
-  .catch(function(z){if(z=='auth')return;ok.disabled=no.disabled=false;box.textContent=z=='denied'?'This item was already handled, or only The One Approver can decide. Reload the page to see the latest status.':'That did not work. Please try again in a minute.';box.className='ap-msg on'})}
+  .catch(function(z){if(z=='auth')return;ok.disabled=no.disabled=false;box.textContent=z=='denied'?'This item was already handled, or only The One Approver can decide. Reload the page to see the latest status.':'That didn’t work out. Try again in a minute.';box.className='ap-msg on'})}
  ok.onclick=function(){go('approve')};no.onclick=function(){go('reject')};return c}
 var CATS=['Social Post','Social Outreach','Direct Mail','Publication','Case Studies','Blogs','Video Assets','Stock Photos','People Photos','People Videos','Third-party budget'],CMAP={'Video Asset':'Video Assets','Photos':'Stock Photos','Photo':'Stock Photos','People Photo':'People Photos','People Video':'People Videos'},ACAT='All',AIX=0,AMSG='';
 var AKEY=0;
-function msgFor(y){return y.k=='consent'?(y.s=='approved'?'Thank you. Your consent is saved, and we take it from here.':'Declined. We will not run outreach from your profile.'):y.k=='budget'?(y.s=='approved'?'Approved. We go ahead and invoice these costs separately.':'Declined. We get in touch about next steps.'):y.s=='approved'?(y.src=='drive'?'Approved. The file is now with your campaign assets, and we take it from here.':y.src=='library'?'Approved. Your team can now share it from the Post Library.':'Approved. We schedule it for the next free working day at 08:30.'):'Sent back. We pick up your note and come back with a new version.'}
+function msgFor(y){return y.k=='consent'?(y.s=='approved'?'Thank you. Your consent is saved, and we’ll take it from here.':'Declined. We won’t run outreach from your profile.'):y.k=='budget'?(y.s=='approved'?'Approved. We’ll go ahead and invoice these costs separately.':'Declined. We’ll be in touch about next steps.'):y.s=='approved'?(y.src=='drive'?'Approved. The file is now with your campaign assets, and we’ll take it from here.':y.src=='library'?'Approved. Your team can now share it from the Post Library.':'Approved. We’ll schedule it for the next free working day at 08:30.'):'Sent back. We’ll pick up your note and come back with a fresh version.'}
 function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','ap-lead','Posts and other work that need your OK. Nothing goes out before you say yes.'),box=e('div');V.append(e('p','ap-kick','Approve'),h1,ld,box);box.append(e('p','ap-muted','Loading…'));var here=location.hash;
  call({a:'apl'}).then(function(j){if(!j.ok)throw 0;if(location.hash!=here)return;if(j.lo){h1.textContent='Your consent';ld.textContent='Only you see this page. Nothing starts before you say yes.'}var L=(Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.id&&x.k!='consent'});L.forEach(function(x){x.c=CMAP[x.c]||x.c;x.c=CATS.indexOf(x.c)>-1?x.c:'Social Post'});count(L);
   var SHUT=true;
@@ -83,7 +83,7 @@ function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','
    var cs=CATS.filter(function(c){return O.some(function(x){return x.c==c})});if(ACAT!='All'&&cs.indexOf(ACAT)<0)ACAT='All';
    var Q=O.filter(function(x){return ACAT=='All'||x.c==ACAT});
    if(AMSG){var m=e('div','ap-msg on ok ap-imsg',AMSG);m.setAttribute('role','status');box.append(m)}
-   if(!Q.length){var c=card();c.append(e('h2','ap-h2','All caught up'),e('p','ap-muted','Nothing waits for your OK right now. We email you as soon as something is ready.'));var hh=hist();if(hh)c.append(hh);box.append(c);return}
+   if(!Q.length){var c=card();c.append(e('h2','ap-h2','All caught up'),e('p','ap-muted','Nothing waits for your OK right now. We’ll email you as soon as something is ready.'));var hh=hist();if(hh)c.append(hh);box.append(c);return}
    if(AIX>=Q.length)AIX=Q.length-1;if(AIX<0)AIX=0;
    var ibx=e('div','ap-ibx'),aq=e('aside','ap-iq'+(SHUT?' shut':'')),hd=e('div','ap-iqh'),ql=e('div','ap-iql'),pane=e('section','ap-ip');aq.setAttribute('aria-label','Items to review');
    hd.append(e('b',null,Q.length+' to review'));
@@ -96,5 +96,5 @@ function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','
    pane.append(it);ibx.append(aq,pane);box.append(ibx);var hh2=hist();if(hh2)box.append(hh2);
    draw.prev=function(){if(AIX>0){AIX--;AMSG='';draw()}};draw.next=function(){if(AIX<Q.length-1){AIX++;AMSG='';draw()}}}
   if(!AKEY){AKEY=1;document.addEventListener('keydown',function(ev){if(!box.isConnected||ev.altKey||ev.ctrlKey||ev.metaKey)return;var t=ev.target&&ev.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t||''))return;if(ev.key=='ArrowRight'&&draw.next){draw.next()}else if(ev.key=='ArrowLeft'&&draw.prev){draw.prev()}})}
-  draw()}).catch(function(z){if(z!='auth')box.replaceChildren(e('p','ap-muted','We could not load your approvals. Reload the page, or try again in a few minutes.'))})}
+  draw()}).catch(function(z){if(z!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your approvals just now. Reload the page, or try again in a few minutes.'))})}
 return{vApprove:vApprove,count:count}};
