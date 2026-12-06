@@ -214,9 +214,9 @@ function subCard(){var c=card('ap-sub'),hd=e('div','ap-subhd'),kk=e('p','ap-subk
   sw.append(k)}).catch(function(z){if(z!='auth'){bx.textContent='';kk.textContent='Your subscription details will show up here soon.'}});
  return c}
 function isOA(){return /(^|,)oa(,|$)/.test(ME&&ME.me&&ME.me.roles||'')}
-var RX=window.YDR?window.YDR({e:e,card:card,head:head,V:V,MON:MON,nf:nf,eur:eur,day:day,ovData:ovData,useData:useData,isOA:isOA,histData:histData,teamData:teamData,cnData:cnData,canCn:canCn,cnView:cnView,cnChip:cnChip,cnWhen:cnWhen,cnCss:cnCss,tIco:tIco,nudge:nudge}):null;
+var RX=window.YDR?window.YDR({aplData:function(){return acall({a:'apl'})},e:e,card:card,head:head,V:V,MON:MON,nf:nf,eur:eur,day:day,ovData:ovData,useData:useData,isOA:isOA,histData:histData,teamData:teamData,cnData:cnData,canCn:canCn,cnView:cnView,cnChip:cnChip,cnWhen:cnWhen,cnCss:cnCss,tIco:tIco,nudge:nudge}):null;
 function fromMon(a,b,c){return RX?RX.fromMon(a,b,c):null}function kpiCard(a,b){return RX.kpiCard(a,b)}function funnelCard(a,b){return RX.funnelCard(a,b)}
-var APN=null;function acall(b){if(b.a=='apd')cdel('aph');return post(Object.assign({s:S},b),AHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}return j})}
+var APN=null,APR=null,OVL=null;function acall(b){if(b.a=='apd')cdel('aph');return post(Object.assign({s:S},b),AHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}return j})}
 function media(id){return post({s:S,id:id},'/api/m').then(function(r){if(r.status==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}var t=r.headers.get('Content-Type')||'';if(!r.ok)throw r.status;if(!/^(video|image|audio)\/|pdf/.test(t))throw 0;return r.blob()})}
 var UP=window.YDU?window.YDU({e:e,card:card,post:post,json:json,S:S,toLogin:toLogin}):null;
 var AX=window.YDA?window.YDA({e:e,card:card,head:head,V:V,day:day,call:acall,media:media,ferr:ferr,toast:toast,setCount:function(n){APN=n;cset('apn',n);badges()}}):null;
@@ -237,7 +237,7 @@ function greet(gp,away){var n=ME.me.fn?', '+ME.me.fn:'',t=gNow(gp&&gp.tz),h=t.h,
 function lastSeen(){var p=0,now=Date.now();try{p=+localStorage.getItem('yd-lv')||0;localStorage.setItem('yd-lv',String(now))}catch(_){}return p&&now-p>14*864e5}
 function vOverview(){var AW=cget('aw',864e5);if(AW==null){AW=lastSeen()?1:0;cset('aw',AW)}var gp=cget('gp',864e5),cp=cget('p',18e5);if(!gp&&ME&&ME.me&&'b' in ME.me){gp={b:ME.me.b||'',tz:ME.me.tz||''};cset('gp',gp)}if(!gp&&cp&&cp.me){gp={b:cp.me.b||'',tz:cp.me.tz||''};cset('gp',gp)}var G=greet(gp,AW);head('Overview',G.t);var h1=V.querySelector('.ap-h1'),ld=e('p','ap-lead');V.append(ld);
  var dl='';function lead(){ld.textContent=(G.k||!dl?(G.l||(dl?'':'Your kitchen this sprint.')):'')+(G.k&&G.l&&dl?' ':'')+dl}
- var na=APN!=null?APN:+(ME.open&&ME.open.approve)||0;if(na>0)dl=na==1?'1 item waits for your OK.':na+' items wait for your OK.';lead();
+ var lk=e('a','ap-lk','Review now');lk.href='/app/approve';lk.style.cssText='display:inline-block;margin:-6px 0 14px;font-weight:600';lk.hidden=true;ld.after(lk);OVL=function(){var na=APN!=null?APN:+(ME.open&&ME.open.approve)||0,nr=+(APR!=null?APR:cget('apr',3e5))||0;var ok=dl&&!/wait/.test(dl)?dl:'';dl=na>0?(nr==na?(na==1?'A reply on LinkedIn waits for your OK.':na+' replies on LinkedIn wait for your OK.'):(na==1?'1 item waits for your OK':na+' items wait for your OK')+(nr>0?', including '+(nr==1?'1 reply':nr+' replies')+' on LinkedIn.':'.')):ok;lk.hidden=!(na>0);lead()};OVL();if(APN==null||APR==null)apnLoad();
  if(!dl&&isOA())useData().then(function(j){var u=(j.use||[]).filter(function(x){return x&&x.m}).sort(function(a,b){return a.m<b.m?1:-1})[0];if(!u||!(+u.budget>0))return;var pc=Math.round(+u.used/+u.budget*100);if(pc>=50&&!dl){dl=pc>=100?"You've used all of this sprint's credits.":"You've used "+pc+"% of this sprint's credits.";lead()}}).catch(function(){});
  if(!gp)pcall({a:'pget'}).then(function(j){if(!j||!j.ok||!j.me)return;delete j._st;P=j;cset('p',j);gp={b:j.me.b||'',tz:j.me.tz||''};cset('gp',gp);var N=greet(gp,AW);if(N.t!=G.t){G=N;h1.textContent=G.t;lead()}}).catch(function(){});
  var hotSlot=e('div');V.append(hotSlot);
@@ -723,6 +723,7 @@ function seenAt(){try{var v=+localStorage.getItem(SEENK);if(v)return v}catch(_){
 function markSeen(){try{localStorage.setItem(SEENK,String(Date.now()))}catch(_){}}
 function badge(k,n){(LINKS[k]||[]).forEach(function(a){var b=a.querySelector('.ap-badge');if(!b)return;b.textContent=n>0?(n>9?'9+':String(n)):'';b.hidden=!(n>0);if(n>0)b.setAttribute('aria-label',n+' new');else b.removeAttribute('aria-label')})}
 function newFiles(){var t=seenAt();return(ME.files||[]).filter(function(f){var m=Date.parse(f.modifiedTime||'');return m&&m>t}).length}
+function apnLoad(){return acall({a:'apl'}).then(function(k){if(k.ok){var OL=(Array.isArray(k.items)?k.items:[]).filter(function(x){return x&&x.id&&x.s=='open'&&(!x.cd||x.cd=='1')});APN=OL.length;APR=OL.filter(function(x){return x.k=='reply'}).length;cset('apn',APN);cset('apr',APR);badges();if(OVL&&/\/app\/home/.test(location.pathname))OVL()}}).catch(function(){})}
 function badges(){if(!ME)return;badge('files',newFiles());badge('approve',(APN!=null?APN:+(ME.open&&ME.open.approve)||0)+(TKN||0))}
 function holdView(){var h=ME.hold||{},co=ME.me.co||'your company';V.replaceChildren();document.title='On hold · my.YellowDolphins';
  head('On hold · kitchen','Your kitchen is on hold',h.f?'We paused my.YellowDolphins for '+co+' because of an open payment. As soon as it is settled, everyone on your team has full access again.':'We paused my.YellowDolphins for '+co+' for now. Your finance contact knows what to do. As soon as it is sorted, you have full access again.');
@@ -738,7 +739,7 @@ window.addEventListener('hashchange',function(){if(PAGE=='me'||PAGE=='files')rou
 var MC=cget('me',9e5);(MC?Promise.resolve(MC):post({a:'me',s:S,g:cget('gp',864e5)?0:1}).then(json)).then(function(j){if(j._st==401||j.reason=='auth'){toLogin('Your session has ended. Sign in again.');return}if(j.reason=='noaccess'){try{CK.forEach(cdel);sessionStorage.removeItem(SK)}catch(_){}location.replace('/app/no-access');return}if(!j.ok||!j.me)throw 0;
  if(!MC){delete j._st;cset('me',j)}ME=j;F=j.folders||{};BY={};DIRS={};(Array.isArray(j.dirs)?j.dirs:[]).forEach(function(d){if(d&&d.id)DIRS[d.id]=d});(j.files||[]).forEach(function(f){place(f);if(f._top)(BY[f._top]=BY[f._top]||[]).push(f)});
  b1.co.textContent=b2.co.textContent=j.me.co||'';if(j.hold){Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})});if(MORE)(MORE.parentNode.tagName=='LI'?MORE.parentNode:MORE).hidden=true;route();return}if(lim()){Object.keys(LINKS).forEach(function(k){if(k!='me')LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})})}route();
- var AC=cget('apn',3e5);if(AC!=null&&!AX){APN=AC;badges()}else if(!AX)acall({a:'apl'}).then(function(k){if(k.ok){APN=(Array.isArray(k.items)?k.items:[]).filter(function(x){return x&&x.id&&x.s=='open'}).length;cset('apn',APN);badges()}}).catch(function(){})
+ var AC=cget('apn',3e5);if(AC!=null&&!AX){APN=AC;APR=cget('apr',3e5);badges()}else if(!AX)apnLoad()
 if(!lim())tkData().then(function(){badges()}).catch(function(){});if(!IMP)vaInit();
 }).catch(function(){V.replaceChildren(e('p','ap-lead','The kitchen didn’t open properly. Reload the page, or try again in a few minutes.'))});
 })();

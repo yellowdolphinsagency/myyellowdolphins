@@ -1,7 +1,7 @@
 window.YDA=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,day=H.day,call=H.call,setCount=H.setCount,media=H.media,ferr=H.ferr;function known(z){return z==403||z==404||z==429||z=='forbidden'||z=='not_found'}
 function clean(t){t=String(t||'A post').replace(/^(Newsroom|Blog):\s*/,'').replace(/\s*\((tip|stelling|cijfer|vraag|statement|number|question)\)$/i,'');return t.charAt(0).toUpperCase()+t.slice(1)}
 function safe(u){u=String(u||'');return /^https:\/\//i.test(u)?u:''}
-function open(L){return L.filter(function(x){return x&&x.id&&x.s=='open'})}
+function open(L){return L.filter(function(x){return x&&x.id&&x.s=='open'&&(!x.cd||x.cd=='1')})}
 function count(L){setCount(open(L).length)}
 function ini(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase()}
 function ago(s){var t=Date.parse(s||'');if(!t)return'';var m=Math.round((Date.now()-t)/6e4);if(m<60)return Math.max(1,m)+'m ago';var h=Math.round(m/60);if(h<24)return h+'h ago';var d=Math.round(h/24);return d<14?d+'d ago':day(s)}
