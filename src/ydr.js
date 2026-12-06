@@ -65,6 +65,13 @@ function socialCard(j,ms,go){erCss();pbcCss();var src=j.src||{},pb=!!src.pb,hr=!
   c.append(table(['Employee','Posts','Impressions','Reactions','Comments','Reposts','New followers','Status'],em.map(function(p){return[p.n||'',nf(num(p.p)),nf(num(p.i)),nf(num(p.re)),nf(num(p.co)),nf(num(p.rp)),nf(num(p.fo)),(num(p.p)||0)>=4?e('span','ap-chip ap-acc','Active'):e('span','ap-chip ap-nudge','Needs a nudge')]})));
   c.append(e('p','ap-muted ap-mt','Active means 4 or more posts in the last 30 days. Only posts we schedule for you count.'+(j.eu?' Updated '+day(j.eu)+'.':'')))}
  return c}
+function hrCard(H,C){var A=arr(C&&C.a).filter(function(x){return x&&x.n});if(!A.length&&!H)return null;pbcCss();erCss();var c=card(),sh=e('h2','ap-h2 ap-soch');sh.append(socIco('li',22),document.createTextNode('Social outreach'));c.append(sh,e('p','ap-muted','Personal LinkedIn outreach from your team: connection requests, messages and the replies they bring in. All profiles together, last 30 days.'));
+ var t=(H&&H.t30)||{},g=e('div','ap-kpis');
+ [['Connection requests',nf(num(t.cr)||0),'Last 30 days'],['Accepted',nf(num(t.ca)||0),num(t.cr)?pct(num(t.ca)||0,num(t.cr))+' of requests':'No requests yet'],['Messages',nf(num(t.ms)||0),'Including InMail'],['Replies',nf(num(t.mr)||0),num(t.ms)?pct(num(t.mr)||0,num(t.ms))+' reply rate':'No messages yet'],['Profile views',nf(num(t.pv)||0),'Last 30 days'],['Interested leads',nf(num(t.il)||0),'Marked as interested']].forEach(function(x){var d=e('div','ap-tile');d.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));g.append(d)});c.append(g);
+ if(A.length){c.append(e('h3','ap-h5','Who is in Social Outreach'));var ul=e('ul','ap-pbl'),S={a:['ap-acc','Active'],c:['ap-acc','Connected'],i:['ap-pbi','Invited, not connected yet'],x:['ap-pbx','Needs to reconnect']};A.forEach(function(x){var k=x.s=='c'&&+x.on&&+x.ac?'a':x.s,s=S[k]||S.i,li=e('li','ap-pbr'),nm=e('div','ap-pbn2');nm.append(e('b',null,x.n),e('small',null,+x.ac?(+x.ac==1?'1 active campaign':x.ac+' active campaigns'):'No active campaign right now'));li.append(socIco('li',22),nm,e('span','ap-chip '+s[0],s[1]));if((x.s=='i'||x.s=='x')&&nudge){var b=e('button','ap-btn ap-sm ap-ghost','Give a nudge');b.type='button';b.setAttribute('aria-label','Give '+x.n+' a nudge to '+(x.s=='x'?'reconnect':'connect')+' LinkedIn for Social Outreach');b.onclick=function(){nudge(x.n,b,x.s=='x'?'or':'o')};li.append(b)}ul.append(li)});c.append(ul)}
+ var P=arr(H&&H.p).filter(function(p){return p&&p.n});if(P.length){c.append(e('h3','ap-h5','Per person · last 30 days'));c.append(table(['Person','Requests','Accepted','Messages','Replies','Profile views'],P.map(function(p){return[p.n,nf(num(p.cr)||0),nf(num(p.ca)||0),nf(num(p.ms)||0),nf(num(p.mr)||0),nf(num(p.pv)||0)]})))}
+ var M=arr(H&&H.mon).filter(function(m){return m&&/^\d{4}-\d{2}$/.test(m.m)}).slice(-6).reverse();if(M.length){c.append(e('h3','ap-h5','By month'));c.append(table(['Month','Requests','Accepted','Messages','Replies','Reply rate'],M.map(function(m){return[mlab(m.m),nf(num(m.cr)||0),nf(num(m.ca)||0),nf(num(m.ms)||0),nf(num(m.mr)||0),num(m.ms)?pct(num(m.mr)||0,num(m.ms)):'–']})))}
+ var u=(H&&H.u)||(C&&C.u);if(u)c.append(e('p','ap-muted ap-mt','Updated '+day(u)+'.'));return c}
 function weekCard(wk){var c=card();c.append(e('h2','ap-h2','Per week'),e('p','ap-muted','Conversations and opportunities over the last 12 weeks. Click a week for its numbers.'));
  wk=wk.filter(function(w){return w&&/^\d{4}-\d{1,2}$/.test(w.w)});if(!wk.length){c.append(e('p','ap-empty','Weekly numbers show up here after the next nightly update.'));return c}
  var max=1;wk.forEach(function(w){max=Math.max(max,+w.c||0,+w.o||0)});
@@ -100,7 +107,7 @@ function defCard(soc,tab){var dl3=e('dl','ap-defs');
  function A(t,k,v){D.push([t,k,v])}
  A('fwp','Lead','A new deal in your Marketing CRM.');A('fwp','Conversation','A deal reaches '+sname(2)+' for the first time.');A('fwp','Opportunity','A deal reaches '+sname(3)+' for the first time.');A('fwp','Won','A deal moves to '+sname(6)+'.');A('fwp','Lost','A deal moves to '+sname(7)+'.');
  A('p','Weighted pipeline','Each open deal counts for its amount times the win chance of its stage'+(wp.length?' ('+wp.join(', ')+')':'')+'. You set the win chances per stage in your Marketing CRM.');if(TM>1)A('p','Monthly amounts','The deal amount divided by the deal term in months.');
- A('fs','Reach','Impressions of LinkedIn posts by your company page and employees.');A('f','Website visits','Companies we identified on your website.');A('fg','Signals','Target accounts and people that show buying signals, such as website visits, LinkedIn engagement, conversations and company changes. Your own team is left out.');
+ A('fs','Reach','Impressions of LinkedIn posts by your company page and employees.');A('s','Connection requests','LinkedIn connection requests sent from the profiles in Social Outreach.');A('s','Accepted','Connection requests that were accepted, as a share of the requests sent.');A('s','Messages','LinkedIn messages and InMails sent from those profiles. Connection request notes are left out.');A('s','Replies','People who replied to a message or InMail. Reply rate is replies divided by messages.');A('s','Interested leads','People marked as interested based on their reply.');A('f','Website visits','Companies we identified on your website.');A('fg','Signals','Target accounts and people that show buying signals, such as website visits, LinkedIn engagement, conversations and company changes. Your own team is left out.');
  A('e','Clicks from Google','Clicks on your website in Google Search results. The last three days are not final yet, so they are left out.');A('e','Impressions','How often your website showed up in Google Search results.');A('e','CTR','Clicks divided by impressions.');A('e','Avg. position','The average position of your website in Google Search results. Lower is better: 1 is the top result.');if(SE&&SE.ga){A('e','Visits','Sessions on your website, from all sources.');A('e','Engaged visits','Visits that lasted longer than 10 seconds, viewed two or more pages, or led to a conversion.');A('e','Conversions','Actions on your website that count as a result, such as a form you sent us or a meeting you booked.');A('e','From AI assistants','Visits that came from an AI assistant, such as ChatGPT, Perplexity, Gemini, Copilot or Claude.')}
  A('m','Emails delivered','Emails that reached the inbox server of the recipient.');A('m','Open rate','Unique opens divided by emails delivered. Includes automatic opens by Apple Mail and security scanners.');A('m','Click rate','People who clicked at least one link, divided by emails delivered.');A('m','Click-to-open','People who clicked, divided by people who opened.');A('m','Unsubscribe rate','Unsubscribes divided by emails delivered.');A('m','Bounce rate','Emails that could not be delivered (bounced, blocked or an invalid address), divided by emails sent.');A('m','Email clicks','On your Overview: people who clicked a link in any email this month, with the click rate and new contacts minus unsubscribes.');A('m','Campaigns, Automations, Transactional','Campaigns are newsletters and one-off mailings. Automations are emails sent by your automation flows. Transactional emails are triggered one by one, such as confirmations. Sign-in codes for my.YellowDolphins are left out.');
  if(soc)A('s','Engagement rate','Reactions, comments and reposts divided by impressions.');
@@ -186,7 +193,7 @@ function apprCard(box){useCss();if(!(isOA&&isOA()&&histData)){box.replaceChildre
   var slot=e('div');d.append(slot);box.append(d);
   function draw(){slot.replaceChildren();D.filter(function(x){return !AMON||String(x.da).slice(0,7)==AMON}).forEach(function(x){var ok=x.s=='approved',lab=ok?'Approved':(x.k=='budget'?'Declined':'Sent back'),r=e('div','ap-file'),n=e('div','ap-fn'),ch=e('span','ap-chip '+(ok?'ap-acc':'ap-wait'),lab);ch.style.whiteSpace='nowrap';n.append(e('b',null,aClean(x.t)||'Item'),e('span',null,[x.c,x.an&&x.an!=x.c?x.an:'',aWhen(x.da),x.db?'by '+String(x.db).split('@')[0]:''].filter(Boolean).join(' · ')));if(x.n){var q=e('span',null,'Note: '+x.n);q.style.cssText='display:block;font-style:italic';n.append(q)}r.append(n,ch);slot.append(r)})}
   draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your approvals just now. Reload the page, or try again in a few minutes.'))})}
-function pct(v){return v==null?'–':(Math.round(v*1000)/10).toLocaleString('en-GB')+'%'}
+function pctv(v){return v==null?'–':(Math.round(v*1000)/10).toLocaleString('en-GB')+'%'}
 function pos1(v){return v==null?'–':(Math.round(v*10)/10).toLocaleString('en-GB')}
 function dlt(a,b,lowGood){if(a==null||b==null||!b)return'';var d=(a-b)/b,up=d>0;if(Math.abs(d)<0.005)return' · same as before';return' · '+(up?'up ':'down ')+Math.round(Math.abs(d)*100)+'%'+(lowGood?(up?' (lower is better)':''):'')}
 function sTile(g,lab,val,sub){var t=e('div','ap-tile');t.append(e('span',null,lab),e('b',null,val),e('span','ap-tsub',sub));g.append(t)}
@@ -196,9 +203,9 @@ function sCss(){if(document.getElementById('ap-scss'))return;var st=e('style');s
 function searchCards(S){sCss();var out=[],c=card(),d=S.d28||{},p=S.p28||{},M=arr(S.m);
  c.append(e('h2','ap-h2','How people find you'),e('p','ap-muted','Your website in Google Search'+(S.site?' ('+S.site+')':'')+'. '+(d.to?'Last 28 days, up to '+day(d.to)+'.':'')));
  if(!M.length){c.append(e('p','ap-empty','Search figures show up here once Google has data for your website. That can take a few days after we connect it.'));out.push(c)}
- else{var g=e('div','ap-kpis');sTile(g,'Clicks from Google',nf(d.c),'Previous 28 days '+nf(p.c)+dlt(d.c,p.c));sTile(g,'Impressions',nf(d.i),'Previous 28 days '+nf(p.i)+dlt(d.i,p.i));sTile(g,'CTR',pct(d.ctr),'Previous 28 days '+pct(p.ctr));sTile(g,'Avg. position',pos1(d.p),'Previous 28 days '+pos1(p.p)+'. Lower is better');c.append(g);
+ else{var g=e('div','ap-kpis');sTile(g,'Clicks from Google',nf(d.c),'Previous 28 days '+nf(p.c)+dlt(d.c,p.c));sTile(g,'Impressions',nf(d.i),'Previous 28 days '+nf(p.i)+dlt(d.i,p.i));sTile(g,'CTR',pctv(d.ctr),'Previous 28 days '+pctv(p.ctr));sTile(g,'Avg. position',pos1(d.p),'Previous 28 days '+pos1(p.p)+'. Lower is better');c.append(g);
   var M16=M.slice(-16);c.append(e('h3','ap-h3 ap-sh','Clicks per month'),e('p','ap-muted','The latest month is still running.'),sBars(M16,'c','clicks'));
-  var rows=M16.slice().reverse().map(function(x){return[mlab(x.ym),nf(x.c),nf(x.i),pct(x.i?x.c/x.i:null),pos1(x.p)]});c.append(table(['Month','Clicks','Impressions','CTR','Avg. position'],rows));out.push(c);
+  var rows=M16.slice().reverse().map(function(x){return[mlab(x.ym),nf(x.c),nf(x.i),pctv(x.i?x.c/x.i:null),pos1(x.p)]});c.append(table(['Month','Clicks','Impressions','CTR','Avg. position'],rows));out.push(c);
   var q=card();q.append(e('h2','ap-h2','What people search for'),e('p','ap-muted','The searches that brought you the most clicks in the last 28 days.'));var Q=arr(S.q);
   q.append(Q.length?table(['Search','Clicks','Impressions','Avg. position'],Q.map(function(r){return[String(r[0]),nf(r[1]),nf(r[2]),pos1(r[3])]})):e('p','ap-empty','Not enough searches yet in the last 28 days.'));
   var P=arr(S.pg);q.append(e('h3','ap-h3 ap-sh','Pages people land on'));q.append(P.length?table(['Page','Clicks','Impressions'],P.map(function(r){return[String(r[0]),nf(r[1]),nf(r[2])]})):e('p','ap-empty','Not enough clicks yet in the last 28 days.'));out.push(q)}
@@ -231,11 +238,11 @@ function mailCards(){sCss();mlCss();var out=[],M=mlMon(),c=card();
   var L=M[M.length-1],P=M.length>1?M[M.length-2]:null,a=mlGet(L,MTYPE),p=P?mlGet(P,MTYPE):{s:0,d:0,uo:0,uc:0,b:0,u:0,sp:0},LL=mlab(L)+' so far',PL=P?mlab(P):'';
   var g=e('div','ap-kpis'),orr=rt(a.uo,a.d),cr=rt(a.uc,a.d),ctor=rt(a.uc,a.uo),ur=rt(a.u,a.d),br=rt(a.b,a.s||a.d);
   sTile(g,'Emails delivered',nf(a.d),LL+(P?' · '+PL+' '+nf(p.d):''));
-  sTile(g,'Open rate',pct(orr),'Unique opens'+pp(orr,rt(p.uo,p.d)));
-  sTile(g,'Click rate',pct(cr),'Unique clicks '+nf(a.uc)+pp(cr,rt(p.uc,p.d)));
-  sTile(g,'Click-to-open',pct(ctor),'Clicks among openers'+pp(ctor,rt(p.uc,p.uo)));
-  sTile(g,'Unsubscribe rate',pct(ur),nf(a.u)+' unsubscribed'+pp(ur,rt(p.u,p.d)));
-  sTile(g,'Bounce rate',pct(br),nf(a.b)+' not delivered'+pp(br,rt(p.b,p.s||p.d)));
+  sTile(g,'Open rate',pctv(orr),'Unique opens'+pp(orr,rt(p.uo,p.d)));
+  sTile(g,'Click rate',pctv(cr),'Unique clicks '+nf(a.uc)+pp(cr,rt(p.uc,p.d)));
+  sTile(g,'Click-to-open',pctv(ctor),'Clicks among openers'+pp(ctor,rt(p.uc,p.uo)));
+  sTile(g,'Unsubscribe rate',pctv(ur),nf(a.u)+' unsubscribed'+pp(ur,rt(p.u,p.d)));
+  sTile(g,'Bounce rate',pctv(br),nf(a.b)+' not delivered'+pp(br,rt(p.b,p.s||p.d)));
   if(MTYPE=='all')sTile(g,'New contacts',nf(a.nc),'Net '+(a.nc-a.u>=0?'+':'')+nf(a.nc-a.u)+' after unsubscribes');
   body.append(g);
   var ins=[],ny=M.slice(-13),tot=ny.map(function(m){return mlGet(m,MTYPE)});
@@ -243,7 +250,7 @@ function mailCards(){sCss();mlCss();var out=[],M=mlMon(),c=card();
   if(br!=null&&br>0.02)ins.push(['r','More than 2% of your emails bounced this month. Time to clean up the addresses in your Marketing CRM.']);
   if(ur!=null&&ur>0.005)ins.push(['o','Unsubscribes are above 0.5% this month. Check whether the frequency and the topics still fit your audience.']);
   if(a.sp>0)ins.push(['r',nf(a.sp)+(a.sp==1?' person':' people')+' marked an email as spam this month. Keep an eye on this: it hurts delivery for everyone on your list.']);
-  var best=null;tot.forEach(function(r,i){var v=rt(r.uc,r.d);if(r.d>=10&&v!=null&&(!best||v>best[1]))best=[ny[i],v]});if(best&&best[0]!=L)ins.push(['g','Your best month for clicks was '+mlab(best[0])+', with a click rate of '+pct(best[1])+'.']);
+  var best=null;tot.forEach(function(r,i){var v=rt(r.uc,r.d);if(r.d>=10&&v!=null&&(!best||v>best[1]))best=[ny[i],v]});if(best&&best[0]!=L)ins.push(['g','Your best month for clicks was '+mlab(best[0])+', with a click rate of '+pctv(best[1])+'.']);
   if(MTYPE=='all'&&a.nc>0)ins.push(['g',nf(a.nc)+' new '+(a.nc==1?'contact':'contacts')+' joined your Marketing CRM this month.']);
   if(!ins.length)ins.push(['','Nothing that needs your attention right now.']);
   var ul=e('ul','ap-ins');ins.slice(0,4).forEach(function(i){ul.append(e('li',i[0],i[1]))});body.append(e('h3','ap-h3 ap-sh','What stands out'),ul);
@@ -265,14 +272,14 @@ function vResults(){head('Results','Your results','What we measure for you, upda
  var bar=e('div','ap-tabbar'),box=e('div');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Results');V.append(bar,box);box.append(e('p','ap-muted','Loading your results…'));
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results land here as soon as we serve them up.'));box.replaceChildren(n);return}
-  setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr);
+  setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr||j.hrc||j.hr);
   var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['week','Per week'],['pipe','Pipeline']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);
   var h0=(location.hash||'').slice(1);if(h0=='month')h0='pipe';if(h0=='def')h0='funnel';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=tIco(e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]),t[0]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
    box.replaceChildren();
    if(RTAB=='funnel'){var f=sb&&funnelCard(sb,FSTART);if(f)box.append(f);else{var n=card();n.append(e('h2','ap-h2','The funnel'),e('p','ap-empty','The funnel shows up here after the next nightly update.'));box.append(n)}}
-   else if(RTAB=='social'){var pc=pbcCard(j.pbc);if(pc)box.append(pc);box.append(socialCard(j,ms,go))}
+   else if(RTAB=='social'){var pc=pbcCard(j.pbc);if(pc)box.append(pc);if(src.pb||src.hr)box.append(socialCard(j,ms,go));var hc=hrCard(j.hr,j.hrc);if(hc)box.append(hc)}
    else if(RTAB=='sig')box.append(sigCard(j.sig));
    else if(RTAB=='week')box.append(weekCard(arr(j.wk)));
    else if(RTAB=='pipe')box.append(pipeCard(arr(j.st),j.pi,ms),monthCard(ms,go));
