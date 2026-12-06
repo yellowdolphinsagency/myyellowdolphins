@@ -56,7 +56,7 @@ function special(x,oa,lo,done,nav){var bud=x.k=='budget',c=card('ap-apr');
   .catch(function(z){if(z=='auth')return;no.disabled=false;sync();box.textContent=z=='denied'?'This was already handled. Reload the page to see the latest status.':'That didn’t work out. Try again in a minute.';box.className='ap-msg on'})}
  ok.onclick=function(){go('approve')};no.onclick=function(){go('reject')};return c}
 var CTY={NL:'Netherlands',BE:'Belgium',DE:'Germany',GB:'United Kingdom',FR:'France',LU:'Luxembourg'};
-function sigBody(x){var J=x.j;if(typeof J=='string'){try{J=JSON.parse(J)}catch(_){J={}}}J=J||{};var w=e('div','ap-sgs'),CH={n:['ap-sgn','New'],c:['ap-sgc','Changed'],r:['ap-sgr','Removed']};
+function sigBody(x){var J=x.j||x.b;if(typeof J=='string'){try{J=JSON.parse(J)}catch(_){J={}}}J=J||{};var w=e('div','ap-sgs'),CH={n:['ap-sgn','New'],c:['ap-sgc','Changed'],r:['ap-sgr','Removed']};
  function badge(r,k){var b=CH[k];if(b)r.append(e('span','ap-chip '+b[0],b[1]))}
  function sec(t,sub){var d=e('section','ap-sgsec');d.append(e('h3','ap-h5',t));if(sub)d.append(e('p','ap-muted ap-sgsub',sub));w.append(d);return d}
  w.append(e('p','ap-muted','This is who we look for in your Signals. Once you approve, we set it up and your hottest accounts follow it from the next morning. Want something different? Send it back and tell us what to change.'));
