@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.40.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.40.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -185,7 +185,7 @@ var SIG={COMPANY_VISIT_WEBSITE:'Visited your website',PERSON_VISIT_WEBSITE:'Visi
 function sigName(t){t=String(t||'');if(SIG[t])return SIG[t];var x=t.toLowerCase().replace(/_/g,' ');return x.charAt(0).toUpperCase()+x.slice(1)}
 function ago(ms){var m=Math.round((Date.now()-(+ms||0))/6e4);if(!(+ms))return'';if(m<60)return Math.max(1,m)+' min ago';var h=Math.round(m/60);if(h<24)return h+(h==1?' hour ago':' hours ago');var d=Math.round(h/24);return d+(d==1?' day ago':' days ago')}
 function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)?u:''}
-function ncCard(n){if(!n||typeof n!='object'||!n.t||!(n.k=='call'||n.k=='meet'))return null;var t=Date.parse(n.t),u=Date.parse(n.u||'');if(!(t>Date.now())||!(u>Date.now()-3*36e5))return null;if(!RX||!RX.saWhen)return null;
+function ncCard(n){if(!n||typeof n!='object'||!n.t||!(n.k=='call'||n.k=='meet'))return null;var t=Date.parse(n.t),u=Date.parse(n.u||'');if(!(t>Date.now())||!(u>Date.now()-30*36e5))return null;if(!RX||!RX.saWhen)return null;
  var c=card('ap-nc'),r=e('div','ap-ncr'),tx=e('div');tx.append(e('p','ap-kick','Your next '+(n.k=='call'?'call':'meeting')+' with us'),e('b','ap-ncw',RX.saWhen(n.t)),e('span','ap-muted','Amsterdam time. Need to move it? Use the link in the invite.'));r.append(RX.saIco(n.k),tx);c.append(r);return c}
 function hotCard(list,upd,SA){var ACM={};if(SA&&Array.isArray(SA.ac))SA.ac.forEach(function(x){if(x&&x.d)ACM[String(x.d)]=x});var c=card('ap-hot');c.append(e('h2','ap-h2','Hottest accounts'),e('p','ap-muted','Companies in your market that showed the strongest buying signals in the last 7 days'+(upd?', updated '+day(upd):'')+'.'));
  if(!list.length){c.append(e('p','ap-empty','No account showed strong buying signals in the last 7 days. We keep watching.'));return c}

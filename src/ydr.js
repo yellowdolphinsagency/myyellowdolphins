@@ -73,13 +73,13 @@ var SAK=[['call','Calls','Call'],['meet','Meetings','Meeting'],['mail','Emails',
 function saName(k,pl){var f=SAK.filter(function(x){return x[0]==k})[0];return f?f[pl?1:2]:''}
 function saIco(k){var w=e('span','ap-sai ap-sai-'+k);if(ic)try{w.append(ic('sa_'+k))}catch(_){}return w}
 function saWhen(t){var d=new Date(t);if(isNaN(d))return '';try{return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Europe/Amsterdam'})}catch(_){return d.toISOString().slice(0,16).replace('T',' ')}}
-function salesCard(S){if(!S||typeof S!='object'||!Array.isArray(S.m))return null;var c=card('ap-sales');c.append(e('h2','ap-h2','Activities'),e('p','ap-muted','Calls, meetings and other activities from your Marketing CRM. This month compared with last month, updated every hour. To-dos are in Tasks.'));
+function salesCard(S){if(!S||typeof S!='object'||!Array.isArray(S.m))return null;var c=card('ap-sales');c.append(e('h2','ap-h2','Activities'),e('p','ap-muted','Calls, meetings and other activities from your Marketing CRM. This month compared with last month, updated every night. To-dos are in Tasks.'));
  var cur=(S.m[0]&&S.m[0].c)||{},prv=(S.m[1]&&S.m[1].c)||{},tl=e('div','ap-tiles ap-satiles'),any=0;
  SAK.forEach(function(x){var a=+cur[x[0]]||0,b=+prv[x[0]]||0;if(!a&&!b)return;any=1;var t=e('div','ap-tile'),hd=e('span','ap-sath');hd.append(saIco(x[0]),document.createTextNode(x[1]));t.append(hd,e('b',null,nf(a)),e('span','ap-tsub','Previous month '+nf(b)));tl.append(t)});
  if(any)c.append(tl);else c.append(e('p','ap-empty','No calls, meetings or other activities in your Marketing CRM this month or last month yet.'));
  c.append(e('h3','ap-h3','Coming up'));var up=(Array.isArray(S.up)?S.up:[]).filter(function(x){return x&&x.t&&Date.parse(x.t)>Date.now()-36e5}),ul=e('ul','ap-saul');
  up.forEach(function(x){var li=e('li','ap-sali'),tx=e('div','ap-satx');tx.append(e('b',null,x.n||saName(x.k)),e('span','ap-muted',[saName(x.k),x.co,x.ct].filter(Boolean).join(' · ')));li.append(saIco(x.k),tx,e('span','ap-sawh',saWhen(x.t)));ul.append(li)});
- if(up.length)c.append(ul);else c.append(e('p','ap-empty','Nothing planned for the next two weeks.'));
+ if(up.length)c.append(ul);else c.append(e('p','ap-empty','Nothing planned for the next 30 days.'));
  return c}
 function atCard(A){if(!A||typeof A!='object')return null;var c=card();c.append(e('h2','ap-h2','Marketing touched'),e('p','ap-muted','New deals from the last 12 months whose company visited your website, engaged on LinkedIn or with your ads, or replied to your outreach in the 90 days before the deal was created. We match deals to that activity on the company website domain.'));
  var n=+A.n||0;if(!n){c.append(e('p','ap-empty','This fills in as soon as new deals land in your Marketing CRM.'));return c}
