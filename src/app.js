@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 7:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.38.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.39.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -529,13 +529,15 @@ function profileCard(){var m=P.me,c=card();c.append(e('h2','ap-h2','My profile')
  var g=e('div','ap-form'),F1={fn:inp('First name',m.fn,{req:1,max:80,auto:'given-name'}),ln:inp('Last name',m.ln,{req:1,max:80,auto:'family-name'}),em:inp('Email',m.email,{ro:1}),title:inp('Job title',m.title,{max:100,auto:'organization-title'}),
   li:inp('LinkedIn profile',m.li,{type:'url',max:300,ph:'https://www.linkedin.com/in/…'}),wa:phoneFld('Mobile (WhatsApp)',m.wa,(m.c||'nl').toLowerCase(),{ph:'6 1234 5678',auto:'tel-national'}),ll:phoneFld('Landline',m.ll,(m.c||'nl').toLowerCase()),
   lang:inp('Native language',m.lang,{opts:[['','Choose'],['EN','English'],['NL','Dutch'],['DE','German'],['FR','French']],help:'Our content is in English for now.'}),country:inp('Country you work from',(m.c||'').toLowerCase(),{opts:CTRY}),tz:inp('Time zone',m.tz,{opts:TZ()})};
+ var soc=inProg(m.ss)||inProg(m.os),SL=soc?inp('Language for your posts and outreach',m.sl,{opts:[['','Choose'],['EN','English'],['NL','Dutch'],['DE','German'],['FR','French']],help:'We write your LinkedIn posts and outreach messages in this language. Replies follow the language of the person you talk to.'}):null;
  var bm=/(\d{1,2})-(\d{1,2})$/.exec(m.b||''),days=[['','Day']];for(var i=1;i<=31;i++)days.push([String(i),String(i)]);
  F1.bd=inp('Birthday: day',bm?String(+bm[2]):'',{opts:days,help:'Tell us and there might be cake. Day and month are enough.'});F1.bmo=inp('Birthday: month',bm?String(+bm[1]):'',{opts:[['','Month']].concat(MONTHS.map(function(x,i){return[String(i+1),x]}))});
  Object.keys(F1).forEach(function(k){g.append(F1[k].w)});
  var rtw=e('div','ap-lists'),RT={},myRt=(m.rt||'').split(',');rtw.append(e('h3','ap-h3','Your role'),e('p','ap-muted','Pick what fits your work. You can choose more than one.'));var rtb=e('div','ap-rolebox ap-inline');['CxO','Sales','Marketing','Technical'].forEach(function(t){var x=chk(t,'',myRt.indexOf(t)>-1);RT[t]=x.cb;rtb.append(x.w)});rtw.append(rtb);
+ if(SL){var slw=e('div','ap-lists'),slg=e('div','ap-form');slw.append(e('h3','ap-h3','Your LinkedIn'));slg.append(SL.w);slw.append(slg);rtw.append(slw)}
  var op=chk('I confirm my details','By saving, I confirm that the details above are correct.',false);op.w.classList.add('ap-consent');
  var box=e('div','ap-msg'),r=e('div','ap-row'),b=e('button','ap-btn','Save my profile');b.type='button';r.append(b);box.setAttribute('role','status');c.append(g,rtw,op.w,box,r);
- b.onclick=function(){var v={};['fn','ln','title','li','lang','tz','country'].forEach(function(k){v[k]=F1[k].i.value.trim()});v.ll=F1.ll.val();v.wa=F1.wa.val();
+ b.onclick=function(){var v={};['fn','ln','title','li','lang','tz','country'].forEach(function(k){v[k]=F1[k].i.value.trim()});v.ll=F1.ll.val();v.wa=F1.wa.val();if(SL)v.sl=SL.i.value.trim();
   if(!v.fn||!v.ln){msg(box,'Fill in your first and last name.');return}
   if(Object.keys(v).some(function(k){return BAD.test(v[k])})){msg(box,'Please leave out these characters: < > { } \\');return}
   if(/[^0-9 ()\-]/.test(F1.ll.raw()+F1.wa.raw())){msg(box,'Use only digits for your phone numbers.');return}
