@@ -1,4 +1,4 @@
-window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA,histData=H.histData,teamData=H.teamData,cnData=H.cnData,canCn=H.canCn,cnView=H.cnView,cnChip=H.cnChip,cnWhen=H.cnWhen,cnCss=H.cnCss,tIco=H.tIco||function(x){return x},nudge=H.nudge,aplData=H.aplData;
+window.YDR=function(H){var e=H.e,card=H.card,head=H.head,V=H.V,MON=H.MON,nf=H.nf,eur=H.eur,day=H.day,ovData=H.ovData,useData=H.useData,isOA=H.isOA,histData=H.histData,teamData=H.teamData,cnData=H.cnData,canCn=H.canCn,cnView=H.cnView,cnChip=H.cnChip,cnWhen=H.cnWhen,cnCss=H.cnCss,tIco=H.tIco||function(x){return x},ic=H.ic,nudge=H.nudge,aplData=H.aplData;
 var SN=[],SMW=[],TM=1,SE=null,ML=null;function setOv(j){j=j||{};SE=j.se&&typeof j.se=='object'&&Array.isArray(j.se.m)?j.se:null;ML=j.ml&&typeof j.ml=='object'&&j.ml.mon&&typeof j.ml.mon=='object'&&Object.keys(j.ml.mon).length?j.ml:null;SN=Array.isArray(j.sn)?j.sn:[];SMW=Array.isArray(j.smw)?j.smw:[];TM=j.pi&&+j.pi.t>1?+j.pi.t:1;
  BANDS[1][2]='Reached '+sname(2);BANDS[2][2]='Reached '+sname(3);BANDS[3][2]='Moved to '+sname(6);BANDS[4][2]='Moved to '+sname(7);
  BDEF[1]='Deals that reached '+sname(2)+' for the first time.';BDEF[2]='Deals that reached '+sname(3)+' for the first time.';BDEF[3]='Deals that moved to '+sname(6)+'.';BDEF[4]='Deals that moved to '+sname(7)+'. Lost deals leave the funnel.'}
@@ -8,7 +8,7 @@ function smw(n){var f=SMW.filter(function(x){return x&&+x.s==n})[0];return f||nu
 function pm(v){return TM>1&&v!=null?' · '+eur(Math.round(v))+' per month':''}
 var DSN=['Stage 1','Stage 2','Stage 3','Stage 4','Stage 5','Stage 6 (won)','Stage 7 (lost)'];
 function kpiCard(sb,links){var k=sb.k||{},c=card();c.append(e('h2','ap-h2','This month'),e('p','ap-muted','Updated '+day(sb.u)+'.'));var g=e('div','ap-kpis');
- [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'pipe','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'pipe','See per week'],['Pipeline value',eur(k.pipe),(TM>1&&k.pm!=null?eur(k.pm)+' per month · ':'')+nf(k.open)+' open deals','pipe','See by stage'],['Weighted pipeline',eur(k.pw),(TM>1&&k.pwm!=null?eur(k.pwm)+' per month · ':'')+'Weighted by win chance','pipe','See by stage'],[TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'pipe','See by month']].concat(SE&&SE.m.length&&SE.d28?[['Clicks from Google',nf(SE.d28.c),'Last 28 days · previous '+nf(SE.p28?SE.p28.c:null),'search','See search']]:[]).concat(ML&&mlTile()?[mlTile()]:[]).forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
+ [['Conversations with decision-makers',nf(k.conv),'Previous month '+nf(k.conv_prev),'funnel','See per week'],['Opportunities, accepted by sales',nf(k.opp),'Previous month '+nf(k.opp_prev),'funnel','See per week'],['Pipeline value',eur(k.pipe),(TM>1&&k.pm!=null?eur(k.pm)+' per month · ':'')+nf(k.open)+' open deals','funnel','See by stage'],['Weighted pipeline',eur(k.pw),(TM>1&&k.pwm!=null?eur(k.pwm)+' per month · ':'')+'Weighted by win chance','funnel','See by stage'],[TM>1?'Avg. monthly value per opportunity':'Avg. value per opportunity',eur(k.avg),'Previous month '+eur(k.avg_prev),'funnel','See by month']].concat(SE&&SE.m.length&&SE.d28?[['Clicks from Google',nf(SE.d28.c),'Last 28 days · previous '+nf(SE.p28?SE.p28.c:null),'search','See search']]:[]).concat(ML&&mlTile()?[mlTile()]:[]).forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));
   if(links){var a=e('a','ap-more ap-tl',x[4]+' →');a.href='/app/results#'+x[3];t.append(a)}g.append(t)});c.append(g);
  if(links){var r=e('div','ap-row'),a=e('a','ap-more','All results');a.href='/app/results';r.append(a);c.append(r)}return c}
 var TOFU=[['Reach','LinkedIn impressions'],['Website visits','Identified companies'],['Signals','Target accounts and people'],['New contacts','Added to the Marketing CRM']];
@@ -69,6 +69,18 @@ function rpBlock(c){if(!isOA()||!aplData)return;var w=e('div','ap-rpb');c.append
  w.append(e('h3','ap-h3','Replies'),e('p','ap-muted','LinkedIn replies to your outreach and our drafted answers.'));var K=Object.keys(P).sort();
  w.append(table(['Who','Waiting','Sent','Avg. time to send'],K.map(function(n){var o=P[n],hrs=o.tn?Math.round(o.t/o.tn/36e5):null;return[n,String(o.w),String(o.s),hrs==null?'–':(hrs<48?hrs+' h':Math.round(hrs/24)+' days')]})));
  K.forEach(function(n){var o=P[n];if(!o.od.length)return;var a=e('a','ap-lk',n+': '+(o.od.length==1?'1 reply':o.od.length+' replies')+' waited more than two working days. Take over');a.href='/app/approve';var pp=e('p','ap-mt');pp.append(a);w.append(pp)})}).catch(function(){})}
+var SAK=[['call','Calls','Call'],['meet','Meetings','Meeting'],['mail','Emails','Email'],['li','LinkedIn','LinkedIn'],['lunch','Lunches','Lunch'],['dl','Deadlines','Deadline']];
+function saName(k,pl){var f=SAK.filter(function(x){return x[0]==k})[0];return f?f[pl?1:2]:''}
+function saIco(k){var w=e('span','ap-sai ap-sai-'+k);if(ic)try{w.append(ic('sa_'+k))}catch(_){}return w}
+function saWhen(t){var d=new Date(t);if(isNaN(d))return '';try{return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Europe/Amsterdam'})}catch(_){return d.toISOString().slice(0,16).replace('T',' ')}}
+function salesCard(S){if(!S||typeof S!='object'||!Array.isArray(S.m))return null;var c=card('ap-sales');c.append(e('h2','ap-h2','Sales'),e('p','ap-muted','Calls, meetings and other sales activity from your Marketing CRM. This month compared with last month, updated every hour.'));
+ var cur=(S.m[0]&&S.m[0].c)||{},prv=(S.m[1]&&S.m[1].c)||{},tl=e('div','ap-tiles ap-satiles'),any=0;
+ SAK.forEach(function(x){var a=+cur[x[0]]||0,b=+prv[x[0]]||0;if(!a&&!b)return;any=1;var t=e('div','ap-tile'),hd=e('span','ap-sath');hd.append(saIco(x[0]),document.createTextNode(x[1]));t.append(hd,e('b',null,nf(a)),e('span','ap-tsub','Previous month '+nf(b)));tl.append(t)});
+ if(any)c.append(tl);else c.append(e('p','ap-empty','No calls, meetings or other sales activity in your Marketing CRM this month or last month yet.'));
+ c.append(e('h3','ap-h3','Coming up'));var up=(Array.isArray(S.up)?S.up:[]).filter(function(x){return x&&x.t&&Date.parse(x.t)>Date.now()-36e5}),ul=e('ul','ap-saul');
+ up.forEach(function(x){var li=e('li','ap-sali'),tx=e('div','ap-satx');tx.append(e('b',null,x.n||saName(x.k)),e('span','ap-muted',[saName(x.k),x.co,x.ct].filter(Boolean).join(' · ')));li.append(saIco(x.k),tx,e('span','ap-sawh',saWhen(x.t)));ul.append(li)});
+ if(up.length)c.append(ul);else c.append(e('p','ap-empty','Nothing planned for the next two weeks.'));
+ return c}
 function atCard(A){if(!A||typeof A!='object')return null;var c=card();c.append(e('h2','ap-h2','Marketing touched'),e('p','ap-muted','New deals from the last 12 months whose company visited your website, engaged on LinkedIn or with your ads, or replied to your outreach in the 90 days before the deal was created. We match deals to that activity on the company website domain.'));
  var n=+A.n||0;if(!n){c.append(e('p','ap-empty','This fills in as soon as new deals land in your Marketing CRM.'));return c}
  var g=e('div','ap-tiles');g.style.gridTemplateColumns='repeat(auto-fit,minmax(160px,1fr))';
@@ -296,19 +308,18 @@ function vResults(){head('Results','Your results','What we measure for you, upda
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results land here as soon as we serve them up.'));box.replaceChildren(n);return}
   setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr||j.hrc||j.hr);
-  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);T.push(['pipe','Pipeline']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);
-  var h0=(location.hash||'').slice(1);if(h0=='month'||h0=='week')h0='pipe';if(h0=='def')h0='funnel';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
+  var T=[['funnel','Funnel']];if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);
+  var h0=(location.hash||'').slice(1);if(h0=='month'||h0=='week'||h0=='pipe'||h0=='sales')h0='funnel';if(h0=='def')h0='funnel';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=tIco(e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]),t[0]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
    box.replaceChildren();
-   if(RTAB=='funnel'){var f=sb&&funnelCard(sb,FSTART);if(f)box.append(f);else{var n=card();n.append(e('h2','ap-h2','The funnel'),e('p','ap-empty','The funnel shows up here after the next nightly update.'));box.append(n)}}
+   if(RTAB=='funnel'){var f=sb&&funnelCard(sb,FSTART);if(f)box.append(f);else{var n=card();n.append(e('h2','ap-h2','The funnel'),e('p','ap-empty','The funnel shows up here after the next nightly update.'));box.append(n)}var sac=salesCard(j.sa);if(sac)box.append(sac);box.append(pipeCard(arr(j.st),j.pi,ms));var atc=atCard(j.at);if(atc)box.append(atc);box.append(weekCard(arr(j.wk)),monthCard(ms,go))}
    else if(RTAB=='social'){var pc=pbcCard(j.pbc);if(pc)box.append(pc);if(src.pb||src.hr)box.append(socialCard(j,ms,go));var hc=hrCard(j.hr,j.hrc);if(hc)box.append(hc);var tq=topCard(j.pt);if(tq)box.append(tq)}
    else if(RTAB=='sig')box.append(sigCard(j.sig));
-      else if(RTAB=='pipe'){box.append(pipeCard(arr(j.st),j.pi,ms));var atc=atCard(j.at);if(atc)box.append(atc);box.append(weekCard(arr(j.wk)),monthCard(ms,go))}
    else if(RTAB=='search')searchCards(SE).forEach(function(x){box.append(x)});
    else if(RTAB=='mail')mailCards().forEach(function(x){box.append(x)});
    else if(RTAB=='use')useCard(box,j.en);
    else if(RTAB=='appr')apprCard(box);
    var dx=defCard(soc,RTAB);if(dx){var lc=box.lastElementChild;if(lc&&lc.classList.contains('ap-card'))lc.append(dx);else{var n2=card();n2.append(dx);box.append(n2)}}FSTART=null}
   draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your results just now. Reload the page, or try again in a few minutes.'))})}
-return{fromMon:fromMon,kpiCard:kpiCard,funnelCard:funnelCard,vResults:vResults,setOv:setOv}};
+return{fromMon:fromMon,kpiCard:kpiCard,funnelCard:funnelCard,vResults:vResults,setOv:setOv,saName:saName,saIco:saIco,saWhen:saWhen}};
