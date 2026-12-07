@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.41.6',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.41.7',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -707,11 +707,11 @@ function meTabs(cur){if(!hasRole()||lim())return;var bar=e('div','ap-tabbar');ba
 function vta(lab,val,o){o=o||{};var w=e('div','ap-fld ap-vfull'),id='f'+Math.random().toString(36).slice(2,8),l=e('label','ap-l',lab),i=e('textarea','ap-in ap-vta');i.id=id;l.htmlFor=id;i.rows=o.rows||3;i.maxLength=o.max||1200;i.value=String(val||'').split(' | ').join('\n');if(o.ph)i.placeholder=o.ph;if(o.ro)i.readOnly=true;w.append(l,i);if(o.help)w.append(e('span','ap-hint',o.help));return{w:w,i:i}}
 function vflat(t){return String(t||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim()}).filter(Boolean).join(' | ')}
 function voiceCards(){vCss();var VC=P.vc||{},VM=P.vm||{},oa=isOA()&&!IMP,out=[];
- var c=card('ap-voice');c.append(e('h2','ap-h2','Our voice'),e('p','ap-muted',oa?'How your company sounds. We write every post, reply and message with this in mind.':'How your company sounds. The One Approver of your company keeps this up to date.'));
+ var c=card('ap-voice');c.append(e('h2','ap-h2','Company Voice'),e('p','ap-muted',oa?'How your company sounds. We write every post, reply and message with this in mind.':'How your company sounds. The One Approver of your company keeps this up to date.'));
  var g=e('div','ap-form'),F={d:vta('In a few words',VC.d,{ro:!oa,ph:'Informal, friendly, no ego. A partner, not a supplier.',help:'Three to five words or a short sentence.'}),'do':vta('We always',VC['do'],{ro:!oa,ph:'Write in plain language\nShow what it means for the reader',help:'One per line.'}),dn:vta('We never',VC.dn,{ro:!oa,ph:'Use hype words\nTalk down to the reader',help:'One per line. Words, phrases or habits.'}),lg:vta('Language per channel',VC.lg,{ro:!oa,rows:2,ph:'LinkedIn outreach: Dutch, plain language\nLinkedIn posts: English'}),ex:vta('Sentences that sound like us',VC.ex,{ro:!oa,rows:4,help:'Two or three real examples.'}),src:inp('Link to a source document (optional)',VC.src,{ro:!oa,type:'url',max:300,ph:'https://…',help:'For example your mission and vision, in Files or on your website.'})};
  Object.keys(F).forEach(function(k){g.append(F[k].w)});c.append(g);
  if(VC.u)c.append(e('p','ap-muted ap-vmeta','Last updated '+day(VC.u)+(VC.by?' by '+VC.by:'')));
- if(oa){var bx=e('div','ap-msg'),r=e('div','ap-row'),b=e('button','ap-btn','Save our voice');b.type='button';bx.setAttribute('role','status');r.append(b);c.append(bx,r);
+ if(oa){var bx=e('div','ap-msg'),r=e('div','ap-row'),b=e('button','ap-btn','Save Company Voice');b.type='button';bx.setAttribute('role','status');r.append(b);c.append(bx,r);
   b.onclick=function(){var v={vk:'c'};['d','do','dn','lg','ex'].forEach(function(k){v['v_'+k]=vflat(F[k].i.value)});v.v_src=F.src.i.value.trim();
    if(Object.keys(v).some(function(k){return BAD.test(v[k])})){msg(bx,'Please leave out these characters: < > { } \\');return}
    if(v.v_src&&!/^https:\/\/\S{3,}$/i.test(v.v_src)){msg(bx,'The link should start with https://');return}
