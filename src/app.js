@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.40.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.40.4',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -570,7 +570,7 @@ function connCard(){var m=P.me,se=inProg(m.ss),so=inProg(m.os);if(!se&&!so)retur
   if(se){var g=e('div','ap-csg');g.append(e('h3','ap-h3','Social engagement'));
    g.append(step(1,'Accept your invitation','Open the invitation email from our social platform and create your login.',s.pb&&s.pb!='n'?'done':'',s.pb&&s.pb!='n'?null:lnk('Open the platform','https://app.postbeam.ai',1)));
    g.append(step(2,s.pb=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn',s.pb=='x'?'Your LinkedIn connection dropped. Sign in on the platform and connect it again; it takes a minute.':'Sign in on the platform and connect your LinkedIn profile. LinkedIn asks for your OK on its own screen.',s.pb=='c'?'done':s.pb=='x'?'warn':'',s.pb=='c'?null:lnk(s.pb=='x'?'Reconnect now':'Connect LinkedIn','https://app.postbeam.ai')));
-   g.append(step(3,'Teach it your voice','Answer a few questions so the posts we prepare sound like you. Do this once; you can update it any time.','',lnk('Start','https://app.postbeam.ai/training',1)));w.append(g)}
+   w.append(g)}
   if(so){var h=e('div','ap-csg'),cs=ap?ap.s:'';h.append(e('h3','ap-h3','Social outreach'));
    h.append(step(1,'Give your consent','We only reach out from your profile after you say yes. You can withdraw it at any time.',cs=='approved'?'done':'',cs=='approved'?null:(function(){var b=e('button','ap-btn ap-sm','Go to Permissions');b.type='button';b.onclick=function(){var p=document.getElementById('permissions');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})};return b})()));
    h.append(step(2,s.hr=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn','We connect it together in a short call. You sign in to LinkedIn yourself, so your password stays with you.',s.hr=='c'?'done':s.hr=='x'?'warn':'',s.hr=='c'?null:lnk('Book a short call','https://meet.brevo.com/ernst-veen/30-minute-meeting')));w.append(h)}
@@ -719,6 +719,7 @@ function voiceCards(){vCss();var VC=P.vc||{},VM=P.vm||{},oa=isOA()&&!IMP,out=[];
  out.push(c);
  var m=card('ap-voice');m.append(e('h2','ap-h2','My voice'),e('p','ap-muted','How you write. We use it for posts and messages that go out under your name.'));
  var g2=e('div','ap-form'),M={d:vta('How I write',VM.d,{ph:'Enthusiastic, direct, no-nonsense. I get straight to the point.'}),dn:vta('I would never say',VM.dn,{help:'One per line.'}),ex:vta('A few things I wrote',VM.ex,{rows:5,help:'Paste two or three of your own posts or messages.',max:2400})};
+ if(inProg(P.me&&P.me.ss)){var tw=e('div','ap-lists ap-vtrain'),ta=e('a','ap-btn ap-sm ap-ghost','Start');ta.href='https://app.postbeam.ai/training';ta.target='_blank';ta.rel='noopener';ta.style.textDecoration='none';var tr=e('div','ap-row');tr.append(ta);tw.append(e('h3','ap-h3','Teach the social platform your voice'),e('p','ap-muted','Answer a few questions on our social platform, so the posts we prepare for you sound like you. Do it once; you can update it any time.'),tr);m.append(tw)}
  Object.keys(M).forEach(function(k){g2.append(M[k].w)});m.append(g2);
  var so=P.me&&(String(P.me.os||'')!='');var AP=null;
  if(so){var aw=e('div','ap-lists');aw.append(e('h3','ap-h3','Who approves my outreach'),e('p','ap-muted','Replies and new contacts that go out from your LinkedIn profile.'));var rb=e('div','ap-rolebox');AP={};[['oa','The One Approver of my company'],['me','I approve them myself']].forEach(function(x){var lb=e('label','ap-chk'),ri=document.createElement('input');ri.type='radio';ri.name='vap';ri.value=x[0];ri.checked=(VM.ap||'oa')==x[0];lb.append(ri,e('span',null,x[1]));AP[x[0]]=ri;rb.append(lb)});aw.append(rb);m.append(aw)}
@@ -728,7 +729,7 @@ function voiceCards(){vCss();var VC=P.vc||{},VM=P.vm||{},oa=isOA()&&!IMP,out=[];
   if(Object.keys(v).some(function(k){return BAD.test(v[k])})){msg(bx2,'Please leave out these characters: < > { } \\');return}
   b2.disabled=true;msg(bx2,'');pcall(Object.assign({a:'pcs'},v)).then(function(j){if(!j.ok)throw j.reason||0;msg(bx2,'Saved. Thanks, this helps us sound like you.',1)}).catch(function(z){if(z!='auth')msg(bx2,z=='view'?'View only.':'That didn’t work out. Try again in a minute.')}).then(function(){b2.disabled=false})};
  out.push(m);return out}
-function vCss(){if(document.getElementById('ap-vcss'))return;var st=document.createElement('style');st.id='ap-vcss';st.textContent='.ap-vfull{grid-column:1/-1}.ap-vta{width:100%;box-sizing:border-box;resize:vertical;font:inherit;line-height:22px;min-height:64px}.ap-vta[readonly]{background:var(--bg)}.ap-vmeta{margin-top:10px;font-size:13px}';document.head.append(st)}
+function vCss(){if(document.getElementById('ap-vcss'))return;var st=document.createElement('style');st.id='ap-vcss';st.textContent='.ap-vfull{grid-column:1/-1}.ap-vta{width:100%;box-sizing:border-box;resize:vertical;font:inherit;line-height:22px;min-height:64px}.ap-vta[readonly]{background:var(--bg)}.ap-vmeta{margin-top:10px;font-size:13px}.ap-vtrain{margin:18px 0 18px;padding:0 0 18px;border-top:0;border-bottom:1px solid var(--line,var(--d-line,#E3E6EB))}.ap-vtrain .ap-row{margin-top:10px}';document.head.append(st)}
 function mobContact(){var k=card('ap-mob');k.append(e('h2','ap-h2','Questions?'),contact());return k}
 function vMe(){var t=meTab(),pre=function(){meTabs(t)};
  if(t=='company')withP('My company','My company','How your company appears on our side, and what our newsroom follows for you.',function(){V.append(companyCard(),newsCard())},pre);
