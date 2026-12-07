@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.41.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.41.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -740,7 +740,6 @@ function nfCard(){nfCss();var c=card('ap-nf'),m=P.me||{},se=inProg(m.ss),so=inPr
  var qa=e('div','ap-nfa'),all=e('button',null,'All on'),none=e('button',null,'All off');all.type=none.type='button';all.onclick=function(){Object.keys(SW).forEach(function(k){if(!SW[k].disabled)SW[k].setAttribute('aria-checked','true')})};none.onclick=function(){Object.keys(SW).forEach(function(k){if(!SW[k].disabled)SW[k].setAttribute('aria-checked','false')})};if(!ro)qa.append(all,none);
  c.append(qa,ul);
  var bx=e('div','ap-msg'),r=e('div','ap-row'),sv=e('button','ap-btn','Save notifications');sv.type='button';bx.setAttribute('role','status');r.append(sv);if(!ro)c.append(bx,r);
- c.append(e('p','ap-muted ap-vmeta','Always on: sign-in codes, invitations and payment emails.'));
  sv.onclick=function(){var keep={};Object.keys(on).forEach(function(k){if(!SW[k])keep[k]=1});Object.keys(SW).forEach(function(k){if(SW[k].getAttribute('aria-checked')=='true')keep[k]=1});var ks=Object.keys(keep).filter(function(k){return NFLAB[k]});
   sv.disabled=true;msg(bx,'');pcall({a:'pcs',nf:ks.join(',')||'none'}).then(function(j){if(!j.ok)throw j.reason||0;P.nf=ks.length?ks.map(function(k){return NFLAB[k]}).join('|'):'None';on=nfOn();msg(bx,'Saved. We’ll only email you about what’s switched on.',1)}).catch(function(z){if(z!='auth')msg(bx,z=='view'?'View only.':'That didn’t work out. Try again in a minute.')}).then(function(){sv.disabled=false})};
  return c}
@@ -749,7 +748,7 @@ function mobContact(){var k=card('ap-mob');k.append(e('h2','ap-h2','Questions?')
 function vMe(){var t=meTab(),pre=function(){meTabs(t)};
  if(t=='company')withP('My company','My company','How your company appears on our side, and what our newsroom follows for you.',function(){V.append(companyCard(),newsCard())},pre);
  else if(t=='subscription'){head('Subscription','Subscription','Your plan, your services and how far we are with setting things up.');pre();V.append(subCard())}
- else if(t=='notifications')withP('Notifications','Notifications','Choose which emails you get from my.YellowDolphins. Sign-in codes, invitations and payment emails always come through.',function(){V.append(nfCard())},pre);
+ else if(t=='notifications')withP('Notifications','Notifications','Choose which emails you get from my.YellowDolphins.',function(){V.append(nfCard())},pre);
  else if(t=='voice')withP('Voice','Voice','How your company and you sound. Everything we write for you follows this.',function(){voiceCards().forEach(function(x){V.append(x)})},pre);
  else if(t=='team')withP('My team','My team','The people at your company who work with us.',function(){V.append(teamCard())},pre);
  else withP('My profile','My profile','Keep your details up to date, so we reach you in the right way.',function(){if(!lim()){var cc=connCard();if(cc)V.append(cc)}V.append(profileCard());if(!lim())V.append(subsCard());V.append(permCard());if(lim())V.append(nfCard());if(UP)V.append(UP.devCard());V.append(themeCard());V.append(mobContact())},pre)}
