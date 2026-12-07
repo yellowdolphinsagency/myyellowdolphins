@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.40.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.40.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -20,9 +20,9 @@ var OLD=(location.hash||'').slice(1);if(PAGE=='home'&&/^(results|files|approve|r
 if(PAGE=='company'||PAGE=='team'){location.replace('/app/me#'+PAGE);return}
 function toLogin(m){if(IMP){impExit();return}try{CK.forEach(cdel);if(PAGE!='home'||location.hash.length>1)sessionStorage.setItem('yd-app-next',location.pathname+location.hash);sessionStorage.removeItem(SK);if(m)sessionStorage.setItem('yd-app-msg',m)}catch(_){}location.replace('/app/login')}
 function t7(t){try{var F=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Amsterdam',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});var off=function(x){var r={};F.formatToParts(new Date(x)).forEach(function(p){r[p.type]=+p.value});return{o:Date.UTC(r.year,r.month-1,r.day,r.hour,r.minute,r.second)-Math.floor(x/1e3)*1e3,y:r.year,m:r.month,d:r.day,h:r.hour}};var a=off(t),w=Date.UTC(a.y,a.m-1,a.d+(a.h>=6?1:0),6,0,0),g=w-a.o;return w-off(g).o}catch(_){return t+36e5}}
-function cgetU(k){try{var x=JSON.parse(sessionStorage.getItem('yd-c-'+k)||'null');if(x&&Date.now()<Math.min(t7(x.t),x.t+864e5))return x.v}catch(_){}return null}
-function cget(k,ttl){try{var x=JSON.parse(sessionStorage.getItem('yd-c-'+k)||'null');if(x&&Date.now()-x.t<ttl)return x.v}catch(_){}return null}
-function cset(k,v){try{sessionStorage.setItem('yd-c-'+k,JSON.stringify({t:Date.now(),v:v}))}catch(_){}}
+function cgetU(k){try{var x=JSON.parse(sessionStorage.getItem('yd-c-'+k)||'null');if(x&&x.r==VER&&Date.now()<Math.min(t7(x.t),x.t+864e5))return x.v}catch(_){}return null}
+function cget(k,ttl){try{var x=JSON.parse(sessionStorage.getItem('yd-c-'+k)||'null');if(x&&x.r==VER&&Date.now()-x.t<ttl)return x.v}catch(_){}return null}
+function cset(k,v){try{sessionStorage.setItem('yd-c-'+k,JSON.stringify({t:Date.now(),r:VER,v:v}))}catch(_){}}
 function invGet(y){var o=cget('inv',864e5)||{},x=o[y];return x&&Date.now()-x.t<18e5?x.v:null}
 function invSet(y,v){var o=cget('inv',864e5)||{};o[y]={t:Date.now(),v:v};cset('inv',o)}
 function cdel(k){try{sessionStorage.removeItem('yd-c-'+k)}catch(_){}}
