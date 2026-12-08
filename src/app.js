@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.44.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.44.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -723,12 +723,14 @@ function mdView(src){var w=e('div','ap-md'),L=String(src||'').replace(/\r/g,'').
   if((m=/^[-*•]\s+(.*)$/.exec(t))||(m=/^\d+[.)]\s+(.*)$/.exec(t))){var ol=/^\d/.test(t);if(!list||list.tagName!=(ol?'OL':'UL')){list=e(ol?'ol':'ul','ap-mdl');w.append(list)}para=null;list.append(inl(e('li'),m[1]));return}
   list=null;if(!para){para=e('p','ap-mdp');w.append(para)}else para.append(e('br'));inl(para,t)});
  if(!w.childNodes.length)w.append(e('p','ap-muted','Nothing here yet.'));return w}
-function grCard(){vCss();var oa=isOA()&&!IMP,c=card('ap-voice'),cur=grDec(P.gr),MAXG=4300;
+function grFmt(t){t=String(t||'').replace(/\r/g,'').trim();if(/\n/.test(t))return t;
+ return t.replace(/\s+(#{1,4}\s)/g,'\n\n$1').replace(/\s+[-•]\s+(?=\S)/g,'\n- ').replace(/\s+(\d+[.)]\s+)(?=[A-Z])/g,'\n$1').trim()}
+function grCard(){vCss();var oa=isOA()&&!IMP,c=card('ap-voice'),cur=grFmt(grDec(P.gr)),MAXG=4300;
  c.append(e('h2','ap-h2','AI Guardrails'),e('p','ap-muted','An addition to your Company Voice: the rules our AI keeps to when it writes for you. '+(oa?'Check them, and adjust where needed.':'The One Approver of your company keeps them up to date.')));
  var view=mdView(cur),t=vta('AI Guardrails',cur,{rows:22,max:MAXG,help:'Up to 4,300 characters. A line starting with # is a heading, a line starting with - is a list item.'}),g=e('div','ap-form ap-gred');t.i.value=cur;t.i.classList.add('ap-grta');t.i.spellcheck=true;g.append(t.w);g.hidden=true;c.append(view,g,aiNote());
  if(oa){var bx=e('div','ap-msg'),r=e('div','ap-row'),ed=e('button','ap-btn ap-ghost','Edit'),b=e('button','ap-btn','Save AI Guardrails'),cn=e('button','ap-btn ap-ghost','Cancel');ed.type=b.type=cn.type='button';b.hidden=cn.hidden=true;bx.setAttribute('role','status');r.append(ed,b,cn);c.append(bx,r);
   function mode(on){g.hidden=!on;view.hidden=on;ed.hidden=on;b.hidden=cn.hidden=!on;if(on)t.i.focus()}
-  ed.onclick=function(){msg(bx,'');mode(true)};cn.onclick=function(){t.i.value=cur;msg(bx,'');mode(false)};
+  ed.onclick=function(){msg(bx,cur.length>MAXG?'These rules are '+cur.length.toLocaleString('en-US')+' characters. Shorten them to 4,300 to save.':'');mode(true)};cn.onclick=function(){t.i.value=cur;msg(bx,'');mode(false)};
   b.onclick=function(){var v=t.i.value.replace(/\r/g,'').trim();if(/[<>]/.test(v)){msg(bx,'Please leave out these characters: < >');return}if(v.length>MAXG){msg(bx,'Keep it under 4,300 characters.');return}
    b.disabled=true;msg(bx,'');pcall({a:'pcs',vk:'g',gr:v}).then(function(j){if(!j.ok)throw j.reason||0;cur=v;try{P.gr=btoa(String.fromCharCode.apply(null,new TextEncoder().encode(v)))}catch(_){P.gr=''}cset('p',P);var nv=mdView(v);view.replaceWith(nv);view=nv;mode(false);msg(bx,'Saved. Everything our AI writes from now on follows these rules.',1)}).catch(function(z){if(z!='auth')msg(bx,z=='view'||z=='denied'?'Only The One Approver can change this.':'That didn’t work out. Try again in a minute.')}).then(function(){b.disabled=false})}}
  return c}
