@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.44.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.44.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -580,7 +580,8 @@ function connCard(){var m=P.me,se=inProg(m.ss),so=inProg(m.os);if(!se&&!so)retur
    w.append(g)}
   if(so){var h=e('div','ap-csg'),cs=ap?ap.s:'';h.append(e('h3','ap-h3','Social outreach'));
    h.append(step(1,'Give your consent','We only reach out from your profile after you say yes. You can withdraw it at any time.',cs=='approved'?'done':'',cs=='approved'?null:(function(){var b=e('button','ap-btn ap-sm','Go to Permissions');b.type='button';b.onclick=function(){var p=document.getElementById('permissions');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})};return b})()));
-   h.append(step(2,s.hr=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn','We connect it together in a short call. You sign in to LinkedIn yourself, so your password stays with you.',s.hr=='c'?'done':s.hr=='x'?'warn':'',s.hr=='c'?null:lnk('Book a short call','https://meet.brevo.com/ernst-veen/30-minute-meeting')));w.append(h)}
+   h.append(step(2,s.hr=='x'?'Reconnect your LinkedIn':'Connect your LinkedIn','We connect it together in a short call. You sign in to LinkedIn yourself, so your password stays with you.',s.hr=='c'?'done':s.hr=='x'?'warn':'',s.hr=='c'?null:lnk('Book a short call','https://meet.brevo.com/ernst-veen/30-minute-meeting')));
+   h.append(step(3,'Look on the platform, if you like','Your outreach campaigns and conversations are there too. You don’t have to: replies that need you show up in Tasks.','',lnk('Open the platform','https://app.heyreach.io/account/login',1)));w.append(h)}
   var r=e('div','ap-row'),k=e('button','ap-btn ap-ghost ap-sm','Check again');k.type='button';k.onclick=function(){k.disabled=true;cdel('ov');OV=null;load().then(function(){k.disabled=false})};r.append(k,e('span','ap-muted ap-sm2','We check your connections every morning.'));w.append(r);body.replaceChildren(w)}
  function load(){var A=so?acall({a:'apl'}).then(function(j){return (j&&j.ok&&Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.k=='consent'}).sort(function(a,b){return String(b.ra||'').localeCompare(String(a.ra||''))})[0]||null}).catch(function(){return null}):Promise.resolve(null);
   return Promise.all([ovData().catch(function(){return{}}),A]).then(function(v){draw(v[0],v[1])})}
