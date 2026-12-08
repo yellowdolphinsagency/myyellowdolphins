@@ -303,18 +303,40 @@ function mailCards(){sCss();mlCss();var out=[],M=mlMon(),c=card();
  draw();
  var Ls=arr(ML.lists),lc=card();lc.append(e('h2','ap-h2','Your audience'),e('p','ap-muted',nf(ML.total)+' contacts in your Marketing CRM.'));if(Ls.length)lc.append(table(['List','Contacts'],Ls.map(function(l){return[String(l.n),nf(l.c)]})));out.push(lc);
  return out}
+function evCards(EVR,box){var L=arr(EVR&&EVR.ev).filter(function(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||'')});
+ var today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Amsterdam'});
+ L.sort(function(a,b){return a.d.localeCompare(b.d)});
+ var up=L.filter(function(x){return x.d>=today}),pick=up.length?up[0]:L[L.length-1];var sel=pick;
+ var c=card(),top0=e('div','ap-ftop');top0.append(e('h2','ap-h2','Your events'));
+ var es=e('select','ap-in ap-msel');es.setAttribute('aria-label','Event');L.slice().reverse().forEach(function(x){var o=e('option',null,x.n+' · '+day(x.d+'T12:00:00'));o.value=x.d+'|'+x.n;if(x===sel)o.selected=true;es.append(o)});top0.append(es);
+ c.append(top0,e('p','ap-muted','People who signed up through your event form, from your Marketing CRM. Updated every night.'));var body=e('div');c.append(body);box.append(c);
+ function nm(p){return ((p.f||'')+' '+(p.l||'')).trim()||p.e||'–'}
+ function csv(x,P){function q(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}var R=[['First name','Last name','Email','Job title','Signed up'].map(q).join(',')];P.forEach(function(p){R.push([p.f,p.l,p.e,p.j,(p.c||'').slice(0,10)].map(q).join(','))});
+  var b=new Blob(['﻿'+R.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='event-'+x.d+'-'+String(x.n).toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40)+'.csv';document.body.append(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+ function draw(){var x=sel,t=x.t||{},P=arr(x.p&&x.p.r),Dc=arr(x.p&&x.p.d),past=x.d<today;body.replaceChildren();
+  var g=e('div','ap-kpis');sTile(g,'Signed up',nf(t.r||0),past?'On '+day(x.d+'T12:00:00'):(x.d==today?'Today':'Event on '+day(x.d+'T12:00:00')));sTile(g,'Declined',nf(t.d||0),'By your team');
+  if(past&&((t.a||0)+(t.n||0))>0){sTile(g,'Attended',nf(t.a||0),'');sTile(g,'No-show',nf(t.n||0),'')}body.append(g);
+  if(!P.length&&!Dc.length){body.append(e('p','ap-empty',past?'The guest list of this event is no longer shown here.':'No sign-ups yet. They show up here the morning after someone signs up.'));return}
+  if(P.length){var hd=e('div','ap-ftop');hd.append(e('h3','ap-h3','Signed up ('+nf(P.length)+')'));var cb=e('button','ap-btn ap-ghost ap-sm','Download CSV');cb.type='button';cb.onclick=function(){csv(x,P)};hd.append(cb);body.append(hd);
+   var qi=e('input','ap-in');qi.type='search';qi.placeholder='Search name, email or job title';qi.setAttribute('aria-label','Search sign-ups');body.append(qi);var tw=e('div');body.append(tw);
+   var S=P.slice().sort(function(a,b){return String(b.c||'').localeCompare(String(a.c||''))});
+   function rows(){var q=qi.value.trim().toLowerCase(),F=S.filter(function(p){return !q||(nm(p)+' '+(p.e||'')+' '+(p.j||'')).toLowerCase().indexOf(q)>-1});tw.replaceChildren(F.length?table(['Name','Email','Job title','Signed up'],F.map(function(p){return[nm(p),p.e||'–',p.j||'–',p.c?day(p.c):'–']})):e('p','ap-empty','Nobody matches your search.'))}
+   qi.oninput=rows;rows()}
+  if(Dc.length){body.append(e('h3','ap-h3','Declined ('+nf(Dc.length)+')'));body.append(table(['Name','Email','Job title'],Dc.map(function(p){return[nm(p),p.e||'–',p.j||'–']})))}}
+ es.onchange=function(){var v=es.value;sel=L.filter(function(x){return x.d+'|'+x.n==v})[0]||sel;draw()};draw()}
 function vResults(){head('Results','Your results','What we measure for you, updated every night.');
  var bar=e('div','ap-tabbar'),box=e('div');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Results');V.append(bar,box);box.append(e('p','ap-muted','Loading your results…'));
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results land here as soon as we serve them up.'));box.replaceChildren(n);return}
   setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr||j.hrc||j.hr);
-  var T=[['funnel','Funnel']];if(j.sa&&typeof j.sa=='object'&&Array.isArray(j.sa.m))T.push(['act','Activities']);if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);
-  var h0=(location.hash||'').slice(1);if(h0=='month'||h0=='week'||h0=='pipe')h0='funnel';if(h0=='sales'||h0=='activities')h0='act';if(h0=='def')h0='funnel';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
+  var T=[['funnel','Funnel']];if(j.sa&&typeof j.sa=='object'&&Array.isArray(j.sa.m))T.push(['act','Activities']);if(j.ev&&typeof j.ev=='object'&&arr(j.ev.ev).length)T.push(['ev','Events']);if(soc)T.push(['social','Social']);if(j.sig)T.push(['sig','Signals']);if(SE)T.push(['search','Search']);if(ML)T.push(['mail','Mailing']);if(isOA&&isOA()&&useData)T.push(['use','Usage']);if((isOA&&isOA()&&histData)||(canCn&&canCn()))T.push(['appr','Approvals']);
+  var h0=(location.hash||'').slice(1);if(h0=='month'||h0=='week'||h0=='pipe')h0='funnel';if(h0=='sales'||h0=='activities')h0='act';if(h0=='def')h0='funnel';if(h0=='events')h0='ev';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='funnel';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=tIco(e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]),t[0]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
    box.replaceChildren();
    if(RTAB=='funnel'){var f=sb&&funnelCard(sb,FSTART);if(f)box.append(f);else{var n=card();n.append(e('h2','ap-h2','The funnel'),e('p','ap-empty','The funnel shows up here after the next nightly update.'));box.append(n)}box.append(pipeCard(arr(j.st),j.pi,ms));var atc=atCard(j.at);if(atc)box.append(atc);box.append(weekCard(arr(j.wk)),monthCard(ms,go))}
    else if(RTAB=='social'){var pc=pbcCard(j.pbc);if(pc)box.append(pc);if(src.pb||src.hr)box.append(socialCard(j,ms,go));var hc=hrCard(j.hr,j.hrc);if(hc)box.append(hc);var tq=topCard(j.pt);if(tq)box.append(tq)}
+   else if(RTAB=='ev')evCards(j.ev,box);
    else if(RTAB=='act'){var sac=salesCard(j.sa);if(sac)box.append(sac)}
    else if(RTAB=='sig')box.append(sigCard(j.sig));
    else if(RTAB=='search')searchCards(SE).forEach(function(x){box.append(x)});
