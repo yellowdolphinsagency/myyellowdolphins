@@ -148,7 +148,7 @@ function tasteCard(T,redraw){tasteCss();var c=card('ap-taste');c.append(e('h2','
   ok.onclick=function(){go('approve')};bk.onclick=function(){if(!nt.value.trim()){m.textContent='Add a short note, so we know what to change.';nt.focus();return}go('reject')};
   r.append(nt,bb);c.append(r)});return c}
 function kitchenCard(Q){tasteCss();var c=card('ap-kitchen');c.append(e('h2','ap-h2','In the kitchen'),e('p','ap-muted','Posts we’re still tasting before they reach you. They show up above as soon as they’re ready for your OK.'));var ul=e('ul','ap-kq');Q.forEach(function(x){var li=e('li'),t=e('div');t.append(e('b',null,clean(x.t)),e('span','ap-iqm',[x.an,x.ra?day(x.ra):''].filter(Boolean).join(' · ')));li.append(t,e('span','ap-chip ap-wait','Being tasted'));ul.append(li)});c.append(ul);return c}
-function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','ap-lead','Posts and other work that need your OK. Nothing goes out before you say yes.'),box=e('div');V.append(e('p','ap-kick','Approve'),h1,ld,box);box.append(e('p','ap-muted','Loading…'));var here=location.hash;
+function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','ap-lead','Posts and other work that need your OK. Nothing goes out before you say yes.'),box=e('div','ap-sy');V.append(e('p','ap-kick','Approve'),h1,ld,box);box.append(e('p','ap-muted','Loading…'));var here=location.hash;
  call({a:'apl'}).then(function(j){if(!j.ok)throw 0;if(location.hash!=here)return;if(j.lo){h1.textContent='Your consent';ld.textContent='Only you see this page. Nothing starts before you say yes.'}var L=(Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.id&&x.k!='consent'});L.forEach(function(x){x.c=CMAP[x.c]||x.c;x.c=CATS.indexOf(x.c)>-1?x.c:'Social Post'});count(L);
   var SHUT=true;
   function hist(){if(!j.oa)return null;var p=e('p','ap-ihist','Looking for earlier decisions? See ');var a=e('a',null,'Results › Approvals');a.href='/app/results#appr';p.append(a,document.createTextNode('.'));return p}
@@ -169,7 +169,8 @@ function vApprove(){icss();var h1=e('h1','ap-h1','Ready for your OK'),ld=e('p','
    pane.append(it);ibx.append(aq,pane);box.append(ibx);var hh2=hist();if(hh2)box.append(hh2);
    draw.prev=function(){if(AIX>0){AIX--;AMSG='';draw()}};draw.next=function(){if(AIX<Q.length-1){AIX++;AMSG='';draw()}}}
   if(!AKEY){AKEY=1;document.addEventListener('keydown',function(ev){if(!box.isConnected||ev.altKey||ev.ctrlKey||ev.metaKey)return;var t=ev.target&&ev.target.tagName;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t||''))return;if(ev.key=='ArrowRight'&&draw.next){draw.next()}else if(ev.key=='ArrowLeft'&&draw.prev){draw.prev()}})}
-  draw();var KQ=(Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.id&&x.s=='pre'});if(KQ.length&&!j.lo)V.insertBefore(kitchenCard(KQ),box.nextSibling);
-  if(Array.isArray(j.taste)){var TS=j.taste.slice(),tw=e('div');V.insertBefore(tw,box);var rd=function(){TS=TS.filter(function(x){return !x.done});tw.replaceChildren(tasteCard(TS,rd))};rd()}
-  var lc=libCard(j);if(lc)V.append(lc)}).catch(function(z){if(z!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your approvals just now. Reload the page, or try again in a few minutes.'))})}
+  draw();var KQ=(Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&x.id&&x.s=='pre'});if(KQ.length&&!j.lo){var kc=kitchenCard(KQ);kc.classList.add('ap-sy');V.insertBefore(kc,box.nextSibling)}
+  if(Array.isArray(j.taste)){var TS=j.taste.slice(),tw=e('div','ap-st');V.insertBefore(tw,box);var rd=function(){TS=TS.filter(function(x){return !x.done});tw.replaceChildren(tasteCard(TS,rd));V.dispatchEvent(new CustomEvent('ap-apl',{detail:{n:open(L).length,t:TS.length}}))};rd()}
+  else V.dispatchEvent(new CustomEvent('ap-apl',{detail:{n:open(L).length,t:-1}}));
+  var lc=libCard(j);if(lc){lc.classList.add('ap-sy');V.append(lc)}}).catch(function(z){if(z!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your approvals just now. Reload the page, or try again in a few minutes.'))})}
 return{vApprove:vApprove,count:count}};
