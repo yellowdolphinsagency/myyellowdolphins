@@ -235,7 +235,7 @@ function fromMon(a,b,c){return RX?RX.fromMon(a,b,c):null}function kpiCard(a,b){r
 var APN=null,APR=null,OVL=null;function acall(b){if(b.a=='apd')cdel('aph');return post(Object.assign({s:S},b),AHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}return j})}
 function media(id){return post({s:S,id:id},'/api/m').then(function(r){if(r.status==401){toLogin('Your session has ended. Sign in again.');throw 'auth'}var t=r.headers.get('Content-Type')||'';if(!r.ok)throw r.status;if(!/^(video|image|audio)\/|pdf/.test(t))throw 0;return r.blob()})}
 var UP=window.YDU?window.YDU({e:e,card:card,post:post,json:json,S:S,toLogin:toLogin}):null;
-var SX=window.YDS?window.YDS({e:e,card:card,day:day,toast:toast,apl:function(){return acall({a:'apl'})},apd:acall,sps:acall,done:function(){apnLoad()}}):null;
+var SX=window.YDS?window.YDS({e:e,card:card,day:day,toast:toast,now:function(){return ovData().then(function(j){var o={};if(j&&j.se&&j.se.d28&&j.se.d28.c!=null&&isFinite(+j.se.d28.c))o.gsc=+j.se.d28.c;return o})},apl:function(){return acall({a:'apl'})},apd:acall,sps:acall,done:function(){apnLoad()}}):null;
 var AX=window.YDA?window.YDA({sx:SX,e:e,card:card,head:head,V:V,day:day,call:acall,media:media,ferr:ferr,toast:toast,setCount:function(n){APN=n;cset('apn',n);badges()}}):null;
 function vResults(){if(!RX){head('Results','Your results');V.append(e('p','ap-muted','Reload the page to see your results.'));return}RX.vResults()}
 var GS=[[5,8,[['Early bird{n}?','The kitchen is just warming up.'],['Early start{n}?','The ovens are still heating up.']]],[8,11,[["Coffee's on{n}.",''],['Good morning{n}.',''],['Morning{n}.','Fresh ingredients, fresh day.']]],[11,13,[['Lunch rush{n}?',''],['Midday check{n}?','']]],[13,17,[['Back at the pass{n}.',''],['Good afternoon{n}.','']]],[17,19,[['Wrapping up{n}?',''],['Last orders{n}?','']]],[19,23,[['Evening shift{n}?',''],['Good evening{n}.','']]],[23,29,[['Up late{n}?','The kitchen never really sleeps.'],['Night owl{n}?','']]]];
@@ -272,9 +272,9 @@ function fTabs(cur){fcss();var bar=e('nav','ap-tabbar'),NW={kitchen:BY[F.f04],yo
   a.onclick=function(ev){if(PAGE=='files'&&t[2].indexOf('/app/files#')==0){ev.preventDefault();try{history.replaceState(null,'',t[2].slice(10))}catch(_){}route()}};bar.append(a)});
  head('Files','Your files','Everything we share with you, in one place.');if(isOA()&&cur!='you'){var up=tIco(e('a','ap-btn ap-sm ap-upgo','Upload a file'),'upload');up.href='/app/from-you#up';up.style.textDecoration='none';var wr=e('div');wr.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between';bar.style.marginBottom='0';wr.append(bar,up);wr.style.marginBottom='16px';V.append(wr)}else V.append(bar)}
 function vFiles(){var t=fTab(),c;fTabs(t);
- if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);c=card();c.append(e('h2','ap-h2','Sprint plans'),e('p','ap-muted','Your signed sprint plans.'));docList(c,BY[F.f02]||[]);V.append(c)}
+ if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);}
  else if(t=='invoices')invTab(V);
- else if(t=='sprint'){if(SX)SX.client(V,{oa:isOA()})}
+ else if(t=='sprint'){if(SX)SX.client(V,{oa:isOA()});var ol=BY[F.f02]||[];if(ol.length){c=card();c.style.marginTop='28px';c.append(e('h2','ap-h2','Earlier sprint plans'),e('p','ap-muted','Signed before sprint plans moved into my.YellowDolphins.'));docList(c,ol);V.append(c)}}
  else if(t=='trash')trashTab(V);
  else{c=card();c.append(e('h2','ap-h2','From our kitchen'),e('p','ap-muted','Reports, research and exports we cooked up for you.'));var l=BY[F.f04]||[];if(l.length)browse(c,l,'f04',1);else c.append(e('p','ap-empty',"Nothing here yet. We’ll let you know when something's ready."));V.append(c)}}
 function trashFiles(){return (ME&&ME.files||[]).filter(function(f){return F.f07&&(f.parents||[])[0]==F.f07})}
