@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.50.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.50.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn'];
@@ -263,18 +263,17 @@ function vOverview(){var AW=cget('aw',864e5);if(AW==null){AW=lastSeen()?1:0;cset
  ovData().then(function(j){if(location.hash!=here)return;
   var cbn=connBanner(j);if(cbn)hotSlot.parentNode.insertBefore(cbn,hotSlot);var ncc=ncCard(j.nc);if(ncc)hotSlot.append(ncc);var evc=evHome(j);if(evc)hotSlot.append(evc);if(j.pub&&Array.isArray(j.hot))hotSlot.append(hotCard(j.hot,j.hu,j.sa));if(!j.pub)return;if(RX&&RX.setOv)RX.setOv(j);var sb=fromMon(j.mon,j.pi,j.sb);if(!sb)return;var fc=funnelCard(sb);if(fc){slot.replaceChildren(fc)}below.append(kpiCard(sb,1))}).catch(function(){})}
 var PSEEN=null;
-var FT=[['contracts','Contracts','/app/files#contracts'],['invoices','Invoices','/app/files#invoices'],['sprint','Sprint plan','/app/files#sprint'],['kitchen','From our kitchen','/app/files#kitchen'],['you','From you','/app/from-you'],['assets','Campaign assets','/app/assets'],['trash','Trash','/app/files#trash']];
+var FT=[['contracts','Contracts & invoices','/app/files#contracts'],['sprint','Sprint plan','/app/files#sprint'],['kitchen','From our kitchen','/app/files#kitchen'],['you','From you','/app/from-you'],['assets','Campaign assets','/app/assets'],['trash','Trash','/app/files#trash']];
 function fnew(l){var t=PSEEN||seenAt();return(l||[]).some(function(f){var m=Date.parse(f.modifiedTime||'');return m&&m>t})}
-function fTab(){var h=(location.hash||'').slice(1),ok=(ME.me.docs?['contracts','invoices','sprint','kitchen']:['kitchen']).concat(F.f07?['trash']:[]);return ok.indexOf(h)>-1?h:ok[0]}
+function fTab(){var h=(location.hash||'').slice(1);if(h=='invoices')h='contracts';var ok=(ME.me.docs?['contracts','sprint','kitchen']:['kitchen']).concat(F.f07?['trash']:[]);return ok.indexOf(h)>-1?h:ok[0]}
 function fTabs(cur){fcss();var bar=e('nav','ap-tabbar'),NW={kitchen:BY[F.f04],you:BY[F.f03],assets:BY[F.f05]};bar.setAttribute('aria-label','Files');
  FT.forEach(function(t){if(!ME.me.docs&&/^(contracts|invoices|sprint)$/.test(t[0]))return;if(t[0]=='trash'&&!F.f07)return;var on=t[0]==cur,a=tIco(e('a','ap-tb'+(on?' on':''),t[1]),t[0]);a.href=t[2];if(on)a.setAttribute('aria-current','page');
   if(!on&&fnew(NW[t[0]])){var d=e('i','ap-shd');d.setAttribute('aria-label','New files');a.append(d)}
   a.onclick=function(ev){if(PAGE=='files'&&t[2].indexOf('/app/files#')==0){ev.preventDefault();try{history.replaceState(null,'',t[2].slice(10))}catch(_){}route()}};bar.append(a)});
- head('Files','Your files','Everything we share with you, in one place.');if(isOA()&&cur!='you'){var up=tIco(e('a','ap-btn ap-sm ap-upgo','Upload a file'),'upload');up.href='/app/from-you#up';up.style.textDecoration='none';var wr=e('div');wr.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between';bar.style.marginBottom='0';wr.append(bar,up);wr.style.marginBottom='16px';V.append(wr)}else V.append(bar)}
+ head('Files','Your files','Everything we share with you, in one place.');if(isOA()&&cur!='you'){var up=tIco(e('a','ap-btn ap-sm ap-upgo','Upload a file'),'upload');up.href='/app/from-you#up';up.style.textDecoration='none';var ld=V.lastElementChild,wr=e('div');wr.style.cssText='display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px';if(ld&&ld.className=='ap-lead'){ld.style.margin='0';ld.replaceWith(wr);wr.append(ld,up)}else{wr.append(up);V.append(wr)}V.append(bar)}else V.append(bar)}
 function vFiles(){var t=fTab(),c;fTabs(t);
- if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Signed agreements with proof of signing.'));docList(c,BY[F.f01]||[]);V.append(c);}
- else if(t=='invoices')invTab(V);
- else if(t=='sprint'){if(SX)SX.client(V,{oa:isOA()});var ol=BY[F.f02]||[];if(ol.length){c=card();c.style.marginTop='28px';c.append(e('h2','ap-h2','Earlier sprint plans'),e('p','ap-muted','Signed before sprint plans moved into my.YellowDolphins.'));docList(c,ol);V.append(c)}}
+ if(t=='contracts'){c=card();c.append(e('h2','ap-h2','Contracts'),e('p','ap-muted','Your signed agreements.'));docList(c,BY[F.f01]||[]);V.append(c);var iw=e('div');iw.style.marginTop='28px';V.append(iw);invTab(iw);if(location.hash=='#invoices')setTimeout(function(){iw.scrollIntoView({block:'start'})},300)}
+ else if(t=='sprint'){if(SX)SX.client(V,{oa:isOA()})}
  else if(t=='trash')trashTab(V);
  else{c=card();c.append(e('h2','ap-h2','From our kitchen'),e('p','ap-muted','Reports, research and exports we cooked up for you.'));var l=BY[F.f04]||[];if(l.length)browse(c,l,'f04',1);else c.append(e('p','ap-empty',"Nothing here yet. We’ll let you know when something's ready."));V.append(c)}}
 function trashFiles(){return (ME&&ME.files||[]).filter(function(f){return F.f07&&(f.parents||[])[0]==F.f07})}
