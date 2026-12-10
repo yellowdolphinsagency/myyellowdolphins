@@ -6,7 +6,7 @@
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.4';
+  var CF_VER = 'cf-1.0.5';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -25,6 +25,7 @@
   var CSS_LAYOUT =
     '.ydcf{box-sizing:border-box;max-width:var(--ydcf-max-width,640px);margin:0 auto}.ydcf *{box-sizing:border-box}' +
     '.ydcf[data-layout=split]{max-width:var(--ydcf-max-width,980px)}' +
+    '.ydcf-load{display:flex;align-items:center;gap:10px;opacity:.8}.ydcf-spin{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ydcf-spin .8s linear infinite}@keyframes ydcf-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ydcf-spin{animation-duration:2.4s}}' +
     '.ydcf-split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}' +
     '.ydcf-aside{min-height:220px;overflow:hidden}.ydcf-aside img{display:block;width:100%;height:100%;object-fit:cover}' +
     '.ydcf-row{display:flex;gap:var(--ydcf-gap,16px);flex-wrap:wrap}.ydcf-row>*{flex:1 1 140px}' +
@@ -132,7 +133,8 @@
 
   applyLook({});
   if (!/^[0-9]{5}-[a-f0-9]{32}$/.test(T)) { fail(DEF[LG].err.none); return }
-  panel.appendChild(el('p', { cls: 'ydcf-intro', 'aria-live': 'polite', text: '…' }));
+  // cf-1.0.5: a spinner while the settings load.
+  panel.appendChild(el('p', { cls: 'ydcf-intro ydcf-load', 'aria-live': 'polite' }, [el('span', { cls: 'ydcf-spin', 'aria-hidden': 'true' }), el('span', { text: (document.documentElement.lang || '').slice(0, 2) === 'en' ? 'Loading…' : 'Even laden…' })]));
 
   // Stop surveys (cf-1.0.3): link "&x=stop" in the NPS emails takes the person off the Surveys list, after one click.
   if (STOP) {
