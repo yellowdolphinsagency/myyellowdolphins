@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.53.1',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.54.0',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn','rg'];
@@ -441,6 +441,7 @@ function vRequests(){cnCss();head('Requests','Requests','Ask us for something, a
    L.slice().sort(function(a,b){return (a.x-b.x)||((a.d||'')<(b.d||'')?1:-1)}).forEach(function(x){var li=e('li','ap-tki ap-rqi'),tx=e('div','ap-rqt'),meta=[];tx.append(e('b',null,x.t||'Request'));if(x.d)meta.push((x.x?'Was due ':'Planned for ')+day(x.d));meta.push(x.m?'Sent by you':'Sent by a colleague');tx.append(e('span','ap-tkd',meta.join(' \u00b7 ')));
     li.append(tx,e('span','ap-rqs'+(x.x?' done':''),x.x?'Done':'Open'));ul.append(li)})}).catch(function(z){if(z=='role')lc.remove();else if(z!='auth')st.textContent='We could not load your requests right now.'})}
  load();
+ if(CX&&!lim()&&!IMP){var pdb=e('div');V.append(pdb);CX.vDel(pdb)}
  if(cn){var cc=card('ap-cnl'),cl=e('div'),cs=e('p','ap-muted','Loading your consent requests\u2026');cc.append(e('h2','ap-h2','Consents in progress'),e('p','ap-muted','People you asked for consent. Approved and declined ones move to Results \u203a Approvals.'),cs,cl);V.append(cc)}
  function cload(force){if(!cn)return;cnData(force).then(function(o){if(o.nb){cc.remove();if(b2)b2.remove();return}if(b2)b2.hidden=!o.sv;cl.replaceChildren();var L=o.c.filter(function(x){return /^(open|sent|opened|rejected)$/.test(x.st)}).sort(function(a,b){return String(b.c)>String(a.c)?1:-1});if(!o.sv&&!L.length){cc.remove();return}
    cs.hidden=!!L.length;cs.textContent=L.length?'':'No open consent requests. Approved and declined ones are under Results \u203a Approvals.';
