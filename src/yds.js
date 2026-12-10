@@ -134,4 +134,4 @@ function kitchen(host,spk,kit){css();var S=(Array.isArray(spk)?spk:[]).filter(fu
   sv.onclick=function(){save('draft')};sd.onclick=function(){save('open')};
   mtabs();edit();medit();window.scrollTo(0,w.getBoundingClientRect().top+window.scrollY-20)}
  list()}
-return{kitchen:kitchen,client:client,render:render,parse:parse}};
+return{kitchen:kitchen,client:client,render:render,parse:parse,mc:mc}};
