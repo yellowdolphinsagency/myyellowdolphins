@@ -6,7 +6,7 @@
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.3';
+  var CF_VER = 'cf-1.0.4';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -34,7 +34,8 @@
     '.ydcf-ends{display:flex;justify-content:space-between;gap:12px}' +
     '.ydcf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
     '@media (max-width:720px){.ydcf-split{grid-template-columns:1fr}.ydcf-aside{min-height:160px;max-height:220px}}' +
-    '@media (max-width:420px){.ydcf-scale{grid-template-columns:repeat(6,minmax(0,1fr))}}';
+    '@media (max-width:420px){.ydcf-scale{grid-template-columns:repeat(6,minmax(0,1fr))}}' +
+    '.ydcf-scale.ydcf-scale--5{grid-template-columns:repeat(5,minmax(0,1fr))}';
   var CSS_LOOK =
     '.ydcf{--ydcf-accent:#FEC800;--ydcf-accent-text:#141414;--ydcf-radius:12px;--ydcf-border:rgba(127,127,127,.35);--ydcf-gap:16px;--ydcf-muted:currentColor;--ydcf-error:#B42318;font:inherit;color:inherit;line-height:1.5}' +
     '.ydcf-panel{padding:clamp(20px,4vw,40px)}' +
@@ -338,7 +339,8 @@
 
   // ---------- NPS ----------
   function nps(C, langs) {
-    var s = null, ans = [], sent = null;
+    // cf-1.0.4: k 'p' = project score 1 to 5, otherwise the 0 to 10 NPS question.
+    var s = null, ans = [], sent = null, P = C.k === 'p', LO = P ? 1 : 0, HI = P ? 5 : 10;
     function draw() {
       var X = langs[LG].tx || {}, Q = langs[LG].q || C.q || [];
       clear(panel);
@@ -346,14 +348,14 @@
       panel.appendChild(title(X.title || '')); panel.appendChild(el('p', { cls: 'ydcf-intro', text: langs[LG].intro || '' }));
       var mainId = 'ydcf-main';
       panel.appendChild(el('span', { cls: 'ydcf-label', id: mainId, text: X.main || '' }));
-      var sc = el('div', { cls: 'ydcf-scale', role: 'radiogroup', 'aria-labelledby': mainId });
-      for (var i = 0; i <= 10; i++) (function (n) {
+      var sc = el('div', { cls: 'ydcf-scale' + (P ? ' ydcf-scale--5' : ''), role: 'radiogroup', 'aria-labelledby': mainId });
+      for (var i = LO; i <= HI; i++) (function (n) {
         var b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(s === n), cls: 'ydcf-score' + (s === n ? ' ydcf-score--on' : ''), text: String(n) });
-        b.onclick = function () { s = n; [].forEach.call(sc.children, function (c, j) { c.className = 'ydcf-score' + (j === n ? ' ydcf-score--on' : ''); c.setAttribute('aria-checked', String(j === n)) }); err.textContent = '' };
+        b.onclick = function () { s = n; [].forEach.call(sc.children, function (c, j) { c.className = 'ydcf-score' + (j + LO === n ? ' ydcf-score--on' : ''); c.setAttribute('aria-checked', String(j + LO === n)) }); err.textContent = '' };
         sc.appendChild(b);
       })(i);
       panel.appendChild(sc);
-      panel.appendChild(el('div', { cls: 'ydcf-ends' }, [el('span', { text: '0 · ' + (X.lo || '') }), el('span', { text: (X.hi || '') + ' · 10' })]));
+      panel.appendChild(el('div', { cls: 'ydcf-ends' }, [el('span', { text: LO + ' · ' + (X.lo || '') }), el('span', { text: (X.hi || '') + ' · ' + HI })]));
       var fields = Q.map(function (q, k) {
         var id = 'ydcf-q' + k, f;
         panel.appendChild(el('label', { cls: 'ydcf-label', for: id, text: q.t }));
