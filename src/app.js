@@ -832,6 +832,6 @@ var MC=cget('me',9e5);(MC?Promise.resolve(MC):post({a:'me',s:S,g:cget('gp',864e5
  if(!MC){delete j._st;cset('me',j)}ME=j;F=j.folders||{};BY={};DIRS={};(Array.isArray(j.dirs)?j.dirs:[]).forEach(function(d){if(d&&d.id)DIRS[d.id]=d});(j.files||[]).forEach(function(f){place(f);if(f._top)(BY[f._top]=BY[f._top]||[]).push(f)});
  b1.co.textContent=b2.co.textContent=j.me.co||'';if(j.hold){Object.keys(LINKS).forEach(function(k){LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})});if(MORE)(MORE.parentNode.tagName=='LI'?MORE.parentNode:MORE).hidden=true;route();return}if(lim()){Object.keys(LINKS).forEach(function(k){if(k!='me')LINKS[k].forEach(function(a){(a.parentNode.tagName=='LI'?a.parentNode:a).hidden=true})})}route();
  var AC=cget('apn',3e5);if(AC!=null&&!AX){APN=AC;APR=cget('apr',3e5);badges()}else if(!AX)apnLoad()
-if(!lim())tkData().then(function(){badges()}).catch(function(){});if(!IMP&&!lim())admChk();if(!lim())rgData(false).then(function(j){if(j&&j.ok&&!j.none)rgOn()}).catch(function(){});
+if(!lim())tkData().then(function(){badges()}).catch(function(){});if(!IMP&&!lim())admChk();if(!lim()){rgOn();rgData(false).catch(function(){})} // v0.53.0: Regulars is always in the menu (decision 10-12)
 }).catch(function(){V.replaceChildren(e('p','ap-lead','The kitchen didn’t open properly. Reload the page, or try again in a few minutes.'))});
 })();
