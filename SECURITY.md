@@ -1,8 +1,63 @@
-# Security contact for YellowDolphins Agency B.V.
-# Please report vulnerabilities privately. See the policy for scope and safe harbor.
-Contact: https://github.com/yellowdolphinsagency/myyellowdolphins/security/advisories/new
-Expires: 2027-12-10T00:00:00.000Z
-Preferred-Languages: en, nl
-Canonical: https://www.yellowdolphins.io/.well-known/security.txt
-Canonical: https://yellowdolphins.io/.well-known/security.txt
-Policy: https://github.com/yellowdolphinsagency/myyellowdolphins/blob/main/SECURITY.md
+# Security Policy
+
+## Supported versions
+
+my.YellowDolphins is a hosted service. Only the version that is live at my.yellowdolphins.io is supported. There are no installable releases to patch.
+
+| Version | Supported |
+| --- | --- |
+| Live (my.yellowdolphins.io) | Yes |
+| Anything older | No |
+
+## Reporting a vulnerability
+
+Please report security issues privately through GitHub:
+https://github.com/yellowdolphinsagency/myyellowdolphins/security/advisories/new
+
+Do not open a public issue, pull request or discussion for a security problem.
+
+Helpful details:
+
+1. What you found and where (URL, endpoint or file).
+2. Steps to reproduce, or a proof of concept.
+3. What an attacker could do with it.
+4. Your name or handle if you want credit.
+
+## What to expect
+
+1. We confirm receipt within 3 working days.
+2. We send an update at least every 7 days until the issue is resolved.
+3. We aim to fix critical and high issues within 30 days.
+4. We tell you when the fix is live, and credit you if you want that.
+
+## Scope
+
+In scope:
+
+1. https://my.yellowdolphins.io (portal and its /api)
+2. https://www.yellowdolphins.io and https://yellowdolphins.io
+3. The Customer Flows script served under /cf
+4. The code in this repository
+
+Out of scope:
+
+1. Denial of service, load or volumetric testing
+2. Social engineering, phishing or physical attacks
+3. Vulnerabilities in third-party platforms we use; please report those to the vendor
+4. Findings without a demonstrated impact, such as missing headers on static pages, banner disclosure or clickjacking on pages without sensitive actions
+5. Automated scanner output that has not been verified
+
+## Testing rules
+
+1. Use only your own accounts and data.
+2. Do not access, change or delete data of other users. If you reach it by accident, stop and tell us.
+3. Do not degrade the service for others.
+4. Give us reasonable time to fix the issue before you disclose it publicly.
+
+## Safe harbor
+
+If you act in good faith and follow this policy, we will not take legal action against you and will treat your research as authorized.
+
+## Bounty
+
+We do not run a paid bug bounty program. We are grateful for every report and happy to credit you publicly.
