@@ -6,7 +6,7 @@
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.2';
+  var CF_VER = 'cf-1.0.3';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -19,7 +19,8 @@
   // Token arrives in the fragment (#t=...) so it never reaches servers, logs or analytics; ?t= still works. Strip it at once.
   var hp = new URLSearchParams(location.hash.replace(/^#/, '')), qp = new URLSearchParams(location.search);
   var T = hp.get('t') || qp.get('t') || '';
-  if (hp.has('t') || qp.has('t')) { hp.delete('t'); qp.delete('t'); try { history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp : '') + (hp.toString() ? '#' + hp : '')) } catch (e) { } }
+  var STOP = FLOW === 'nps' && (hp.get('x') || qp.get('x')) === 'stop';
+  if (hp.has('t') || qp.has('t')) { hp.delete('t'); qp.delete('t'); hp.delete('x'); qp.delete('x'); try { history.replaceState(null, '', location.pathname + (qp.toString() ? '?' + qp : '') + (hp.toString() ? '#' + hp : '')) } catch (e) { } }
 
   var CSS_LAYOUT =
     '.ydcf{box-sizing:border-box;max-width:var(--ydcf-max-width,640px);margin:0 auto}.ydcf *{box-sizing:border-box}' +
@@ -132,6 +133,23 @@
   if (!/^[0-9]{5}-[a-f0-9]{32}$/.test(T)) { fail(DEF[LG].err.none); return }
   panel.appendChild(el('p', { cls: 'ydcf-intro', 'aria-live': 'polite', text: '…' }));
 
+  // Stop surveys (cf-1.0.3): link "&x=stop" in the NPS emails takes the person off the Surveys list, after one click.
+  if (STOP) {
+    applyLook({});
+    var ST = { nl: ['Geen enquêtes meer?', 'Je krijgt dan geen korte enquêtes meer van ons. Over je project en onze samenwerking blijf je gewoon mails krijgen.', 'Stop enquêtes', 'Klaar. Je krijgt geen enquêtes meer van ons.'],
+      en: ['No more surveys?', 'You will no longer get our short surveys. You will still hear from us about your work together.', 'Stop surveys', 'Done. You will not get our surveys anymore.'] };
+    var lg0 = (document.documentElement.lang || '').slice(0, 2) === 'en' ? 'en' : 'nl', S = ST[lg0];
+    clear(panel); var go = btn(S[2]), er = errorBox();
+    panel.appendChild(title(S[0])); panel.appendChild(el('p', { cls: 'ydcf-intro', text: S[1] })); panel.appendChild(er); panel.appendChild(el('div', { cls: 'ydcf-actions' }, [go]));
+    go.onclick = function () {
+      go.disabled = true;
+      call({ a: 'cfu', t: T, f: 'nps' }).then(function (r) {
+        if (r && r.ok) { clear(panel); var h = title(S[3]); panel.appendChild(h); try { h.focus() } catch (e) { } return }
+        go.disabled = false; er.textContent = errMsg(r, null);
+      });
+    };
+    return;
+  }
   call({ a: 'cfg', t: T, f: FLOW }).then(function (j) {
     if (!j || !j.ok) { applyLook({}); return fail(errMsg(j, null)) }
     var C = j.cfg || {};
