@@ -1,12 +1,13 @@
 /* my.YellowDolphins Customer Flows form (onboarding wizard and NPS) for client websites.
    Usage: <div id="ydcf" data-flow="onb"></div> plus this script (pinned commit + SRI).
-   Styling contract: inherits font and colour from the page; base CSS sits in @layer ydcf, so any site CSS wins;
+   Styling contract: inherits font and colour from the page; base CSS sits in @layer ydcf, so any site CSS wins
+   (except choice chips and score buttons since cf-1.0.6, scoped to .ydcf so a site button reset cannot hide them);
    tokens --ydcf-*; fixed classes ydcf-*; optional site classes via data-btn-class, data-btn2-class,
    data-input-class, data-title-class; data-style="bare" turns the look off (layout only); data-layout card|split|plain.
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.5';
+  var CF_VER = 'cf-1.0.6';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -54,11 +55,7 @@
     '.ydcf-help{margin:0;padding:0 0 .9em;opacity:.75;font-size:.92em}' +
     '.ydcf-input,.ydcf-select,.ydcf-textarea{display:block;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--ydcf-border);border-radius:calc(var(--ydcf-radius)*.66);padding:.75em .9em;margin:0}.ydcf-input+.ydcf-label,.ydcf-select+.ydcf-label,.ydcf-textarea+.ydcf-label{padding-top:1.25em}' +
     '.ydcf-textarea{min-height:7em;resize:vertical}.ydcf-sublabel{display:block;font-size:.85em;margin:0;padding:0 0 .3em;opacity:.8}' +
-    '.ydcf-choice{font:inherit;padding:.55em 1em;border:1px solid var(--ydcf-border);border-radius:999px;background:transparent;color:inherit;cursor:pointer}' +
-    '.ydcf-choice--on{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent)}' +
     '.ydcf-choices{margin:0}' +
-    '.ydcf-score{font:inherit;font-weight:700;aspect-ratio:1;min-width:0;border:1px solid var(--ydcf-border);border-radius:calc(var(--ydcf-radius)*.66);background:transparent;color:inherit;cursor:pointer}' +
-    '.ydcf-score--on{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent)}' +
     '.ydcf-ends{font-size:.8em;opacity:.75;margin:0;padding:6px 0 1.5em}' +
     '.ydcf-btn{font:inherit;font-weight:700;padding:.8em 1.5em;border:1px solid var(--ydcf-accent);border-radius:999px;background:var(--ydcf-accent);color:var(--ydcf-accent-text);cursor:pointer;text-decoration:none;display:inline-block}' +
     '.ydcf-btn--ghost{background:transparent;color:inherit;border-color:var(--ydcf-border)}' +
@@ -68,14 +65,24 @@
     '.ydcf-foot{font-size:.72em;letter-spacing:.01em;opacity:.55;margin:0;padding:22px 0 0;text-align:center}.ydcf-foot a{color:inherit;text-decoration:none}.ydcf-foot a:hover{text-decoration:underline}.ydcf-foot b{font-weight:600}' +
     '.ydcf-actions{padding-top:1.25em}.ydcf :focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     '@media (max-width:480px){.ydcf-actions .ydcf-btn{flex:1 1 auto;text-align:center}}';
-  function addCss(id, txt) { if (document.getElementById(id)) return; var s = document.createElement('style'); s.id = id; s.textContent = '@layer ydcf{' + txt + '}'; (document.head || document.documentElement).appendChild(s) }
+  // cf-1.0.6: chips and score buttons sit outside the layer (scoped to .ydcf), so a site-wide button reset cannot make them look like plain text.
+  var CSS_FIRM =
+    '.ydcf .ydcf-choice{font:inherit;display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:.55em 1.1em .55em .85em;border:1px solid var(--ydcf-border);box-shadow:inset 0 0 0 1px var(--ydcf-border);border-radius:999px;background:transparent;color:inherit;cursor:pointer;transition:background .15s,box-shadow .15s}' +
+    '.ydcf .ydcf-choice::before{content:"";flex:0 0 1em;width:1em;height:1em;box-sizing:border-box;border:2px solid currentColor;border-radius:4px;opacity:.6}' +
+    '.ydcf .ydcf-choice[role=radio]::before{border-radius:50%}' +
+    '.ydcf .ydcf-choice:hover{box-shadow:inset 0 0 0 2px var(--ydcf-accent)}' +
+    '.ydcf .ydcf-choice--on{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent);box-shadow:inset 0 0 0 1px var(--ydcf-accent)}' +
+    '.ydcf .ydcf-choice--on::before{opacity:1;background:currentColor;box-shadow:inset 0 0 0 2px var(--ydcf-accent)}' +
+    '.ydcf .ydcf-score{font:inherit;font-weight:700;aspect-ratio:1;min-width:0;border:1px solid var(--ydcf-border);border-radius:calc(var(--ydcf-radius)*.66);background:transparent;color:inherit;cursor:pointer}' +
+    '.ydcf .ydcf-score--on{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent)}';
+  function addCss(id, txt, firm) { if (document.getElementById(id)) return; var s = document.createElement('style'); s.id = id; s.textContent = firm ? txt : '@layer ydcf{' + txt + '}'; (document.head || document.documentElement).appendChild(s) }
   addCss('ydcf-css-layout', CSS_LAYOUT);
-  if (!BARE) addCss('ydcf-css-look', CSS_LOOK);
+  if (!BARE) { addCss('ydcf-css-look', CSS_LOOK); addCss('ydcf-css-firm', CSS_FIRM, true) }
 
   var CLS = { btn: attr('data-btn-class'), btn2: attr('data-btn2-class'), input: attr('data-input-class'), title: attr('data-title-class') };
   var DEF = {
-    nl: { err: { x: 'Er ging iets mis. Probeer het later nog eens.', none: 'Open deze pagina via de link in je e-mail.', slow: 'Even te veel pogingen. Probeer het over een minuut opnieuw.', token: 'Deze link hoort bij een andere pagina.', origin: 'Deze pagina is nog niet aangesloten.' }, months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'] },
-    en: { err: { x: 'Something went wrong. Please try again later.', none: 'Please open this page from the link in your email.', slow: 'Too many tries. Please try again in a minute.', token: 'This link belongs to another page.', origin: 'This page is not connected yet.' }, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }
+    nl: { pickMany: 'Kies wat bij je past, meer dan één mag.', pickOne: 'Kies er één.', err: { x: 'Er ging iets mis. Probeer het later nog eens.', none: 'Open deze pagina via de link in je e-mail.', slow: 'Even te veel pogingen. Probeer het over een minuut opnieuw.', token: 'Deze link hoort bij een andere pagina.', origin: 'Deze pagina is nog niet aangesloten.' }, months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'] },
+    en: { pickMany: 'Pick all that apply.', pickOne: 'Pick one.', err: { x: 'Something went wrong. Please try again later.', none: 'Please open this page from the link in your email.', slow: 'Too many tries. Please try again in a minute.', token: 'This link belongs to another page.', origin: 'This page is not connected yet.' }, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }
   };
   var LG = (document.documentElement.lang || 'nl').slice(0, 2) === 'en' ? 'en' : 'nl';
 
@@ -134,6 +141,7 @@
   applyLook({});
   if (!/^[0-9]{5}-[a-f0-9]{32}$/.test(T)) { fail(DEF[LG].err.none); return }
   // cf-1.0.5: a spinner while the settings load.
+  // cf-1.0.6: choice chips show a checkbox or radio mark and a short 'pick' hint, so they read as clickable.
   panel.appendChild(el('p', { cls: 'ydcf-intro ydcf-load', 'aria-live': 'polite' }, [el('span', { cls: 'ydcf-spin', 'aria-hidden': 'true' }), el('span', { text: (document.documentElement.lang || '').slice(0, 2) === 'en' ? 'Loading…' : 'Even laden…' })]));
 
   // Stop surveys (cf-1.0.3): link "&x=stop" in the NPS emails takes the person off the Surveys list, after one click.
@@ -214,6 +222,8 @@
       var id = 'ydcf-' + q.k, err = errorBox(), get, field;
       var lab = el('label', { cls: 'ydcf-label', for: id, id: id + '-l', tabindex: '-1', text: Q.t });
       panel.appendChild(lab);
+      // cf-1.0.6: choice questions always say what to do, so it is clear the options can be clicked.
+      if (!Q.h && (q.type === 'multi' || q.type === 'one')) Q.h = DEF[LG][q.type === 'multi' ? 'pickMany' : 'pickOne'];
       if (Q.h) panel.appendChild(el('p', { cls: 'ydcf-help', id: id + '-h', text: Q.h }));
       var prev = answers[q.k];
       if (q.type === 'text' || q.type === 'phone' || q.type === 'url') {
@@ -234,7 +244,7 @@
         get = function () { var dd = +d.value, mm = +m.value, max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mm - 1]; return dd && mm && dd <= max ? d.value + '-' + m.value : null };
       } else if (q.type === 'one' || q.type === 'multi') {
         var multi = q.type === 'multi', sel = multi ? (Array.isArray(prev) ? prev.slice() : []) : (typeof prev === 'string' ? prev : null);
-        var box = el('div', { cls: 'ydcf-choices', role: multi ? 'group' : 'radiogroup', 'aria-labelledby': id + '-l' });
+        var box = el('div', { cls: 'ydcf-choices', role: multi ? 'group' : 'radiogroup', 'aria-labelledby': id + '-l', 'aria-describedby': id + '-h' });
         (q.o || []).forEach(function (val, i) {
           var on = multi ? sel.indexOf(val) >= 0 : sel === val;
           var b = el('button', { type: 'button', cls: 'ydcf-choice' + (on ? ' ydcf-choice--on' : ''), role: multi ? null : 'radio', 'aria-pressed': multi ? String(on) : null, 'aria-checked': multi ? null : String(on), text: Q.ol[i] || val });
