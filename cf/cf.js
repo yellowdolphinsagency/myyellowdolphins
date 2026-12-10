@@ -2,12 +2,12 @@
    Usage: <div id="ydcf" data-flow="onb"></div> plus this script (pinned commit + SRI).
    Styling contract: inherits font and colour from the page; base CSS sits in @layer ydcf, so any site CSS wins
    (except choice chips and score buttons since cf-1.0.6, scoped to .ydcf so a site button reset cannot hide them);
-   tokens --ydcf-*; fixed classes ydcf-*; optional site classes via data-btn-class, data-btn2-class,
+   tokens --ydcf-* (accent, accent-text, border, radius, pill, title); fixed classes ydcf-*; optional site classes via data-btn-class, data-btn2-class,
    data-input-class, data-title-class; data-style="bare" turns the look off (layout only); data-layout card|split|plain.
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.6';
+  var CF_VER = 'cf-1.0.7';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -39,25 +39,25 @@
     '@media (max-width:420px){.ydcf-scale{grid-template-columns:repeat(6,minmax(0,1fr))}}' +
     '.ydcf-scale.ydcf-scale--5{grid-template-columns:repeat(5,minmax(0,1fr))}';
   var CSS_LOOK =
-    '.ydcf{--ydcf-accent:#FEC800;--ydcf-accent-text:#141414;--ydcf-radius:12px;--ydcf-border:rgba(127,127,127,.35);--ydcf-gap:16px;--ydcf-muted:currentColor;--ydcf-error:#B42318;font:inherit;color:inherit;line-height:1.5}' +
+    '.ydcf{--ydcf-accent:#FEC800;--ydcf-accent-text:#141414;--ydcf-radius:12px;--ydcf-pill:999px;--ydcf-border:rgba(127,127,127,.35);--ydcf-gap:16px;--ydcf-muted:currentColor;--ydcf-error:#B42318;font:inherit;color:inherit;line-height:1.5}' +
     '.ydcf-panel{padding:clamp(20px,4vw,40px)}' +
     '.ydcf[data-layout=card] .ydcf-panel{border:1px solid var(--ydcf-border);border-radius:var(--ydcf-radius)}' +
     '.ydcf[data-layout=split] .ydcf-split{border:1px solid var(--ydcf-border);border-radius:var(--ydcf-radius);overflow:hidden}' +
     '.ydcf[data-layout=plain] .ydcf-panel{padding:0}' +
     '.ydcf-aside{background:var(--ydcf-accent)}' +
     '.ydcf-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;padding:0 0 18px}' +
-    '.ydcf-lang{display:flex;gap:4px}.ydcf-lang button{font:inherit;font-size:.8em;line-height:1;padding:.45em .7em;border:1px solid var(--ydcf-border);border-radius:999px;background:transparent;color:inherit;cursor:pointer}' +
+    '.ydcf-lang{display:flex;gap:4px}.ydcf-lang button{font:inherit;font-size:.8em;line-height:1;padding:.45em .7em;border:1px solid var(--ydcf-border);border-radius:var(--ydcf-pill);background:transparent;color:inherit;cursor:pointer}' +
     '.ydcf-lang button[aria-pressed=true]{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent)}' +
     '.ydcf-progress{flex:1;max-width:260px}.ydcf-progress-text{font-size:.8em;opacity:.75;margin:0;padding:0 0 6px}' +
     '.ydcf-progress-track{height:6px;border-radius:999px;background:var(--ydcf-border);overflow:hidden}.ydcf-progress-bar{height:100%;background:var(--ydcf-accent);transition:width .25s}' +
-    '.ydcf-title{font:inherit;font-size:1.6em;line-height:1.2;font-weight:700;margin:0;padding:0 0 .5em}' +
-    '.ydcf-intro{margin:0;padding:0 0 1.75em}.ydcf-label{display:block;font-weight:700;font-size:1.15em;line-height:1.3;margin:0;padding:0 0 .4em}' +
+    '.ydcf-title{font:inherit;font-size:1.6em;line-height:1.2;font-weight:700;color:var(--ydcf-title,inherit);margin:0;padding:0 0 .5em}' +
+    '.ydcf-intro{margin:0;padding:0 0 1.75em}.ydcf-label{display:block;color:var(--ydcf-title,inherit);font-weight:700;font-size:1.15em;line-height:1.3;margin:0;padding:0 0 .4em}' +
     '.ydcf-help{margin:0;padding:0 0 .9em;opacity:.75;font-size:.92em}' +
     '.ydcf-input,.ydcf-select,.ydcf-textarea{display:block;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--ydcf-border);border-radius:calc(var(--ydcf-radius)*.66);padding:.75em .9em;margin:0}.ydcf-input+.ydcf-label,.ydcf-select+.ydcf-label,.ydcf-textarea+.ydcf-label{padding-top:1.25em}' +
     '.ydcf-textarea{min-height:7em;resize:vertical}.ydcf-sublabel{display:block;font-size:.85em;margin:0;padding:0 0 .3em;opacity:.8}' +
     '.ydcf-choices{margin:0}' +
     '.ydcf-ends{font-size:.8em;opacity:.75;margin:0;padding:6px 0 1.5em}' +
-    '.ydcf-btn{font:inherit;font-weight:700;padding:.8em 1.5em;border:1px solid var(--ydcf-accent);border-radius:999px;background:var(--ydcf-accent);color:var(--ydcf-accent-text);cursor:pointer;text-decoration:none;display:inline-block}' +
+    '.ydcf-btn{font:inherit;font-weight:700;padding:.8em 1.5em;border:1px solid var(--ydcf-accent);border-radius:var(--ydcf-pill);background:var(--ydcf-accent);color:var(--ydcf-accent-text);cursor:pointer;text-decoration:none;display:inline-block}' +
     '.ydcf-btn--ghost{background:transparent;color:inherit;border-color:var(--ydcf-border)}' +
     '.ydcf-btn[disabled]{opacity:.5;cursor:default}' +
     '.ydcf-error{color:var(--ydcf-error);font-size:.92em;min-height:1.4em;margin:0;padding:.6em 0 0}' +
@@ -67,8 +67,8 @@
     '@media (max-width:480px){.ydcf-actions .ydcf-btn{flex:1 1 auto;text-align:center}}';
   // cf-1.0.6: chips and score buttons sit outside the layer (scoped to .ydcf), so a site-wide button reset cannot make them look like plain text.
   var CSS_FIRM =
-    '.ydcf .ydcf-choice{font:inherit;display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:.55em 1.1em .55em .85em;border:1px solid var(--ydcf-border);box-shadow:inset 0 0 0 1px var(--ydcf-border);border-radius:999px;background:transparent;color:inherit;cursor:pointer;transition:background .15s,box-shadow .15s}' +
-    '.ydcf .ydcf-choice::before{content:"";flex:0 0 1em;width:1em;height:1em;box-sizing:border-box;border:2px solid currentColor;border-radius:4px;opacity:.6}' +
+    '.ydcf .ydcf-choice{font:inherit;display:inline-flex;align-items:center;gap:.55em;min-height:44px;padding:.55em 1.1em .55em .85em;border:1px solid var(--ydcf-border);box-shadow:inset 0 0 0 1px var(--ydcf-border);border-radius:var(--ydcf-pill);background:transparent;color:inherit;cursor:pointer;transition:background .15s,box-shadow .15s}' +
+    '.ydcf .ydcf-choice::before{content:"";flex:0 0 1em;width:1em;height:1em;box-sizing:border-box;border:2px solid currentColor;border-radius:min(4px,var(--ydcf-radius));opacity:.6}' +
     '.ydcf .ydcf-choice[role=radio]::before{border-radius:50%}' +
     '.ydcf .ydcf-choice:hover{box-shadow:inset 0 0 0 2px var(--ydcf-accent)}' +
     '.ydcf .ydcf-choice--on{background:var(--ydcf-accent);color:var(--ydcf-accent-text);border-color:var(--ydcf-accent);box-shadow:inset 0 0 0 1px var(--ydcf-accent)}' +
@@ -112,6 +112,9 @@
     if (/^#[0-9a-fA-F]{3,8}$/.test(look.accentText || '')) v += '--ydcf-accent-text:' + look.accentText + ';';
     if (/^#[0-9a-fA-F]{3,8}$/.test(look.border || '')) v += '--ydcf-border:' + look.border + ';';
     if (typeof look.radius === 'number' && look.radius >= 0 && look.radius <= 32) v += '--ydcf-radius:' + Math.round(look.radius) + 'px;';
+    // cf-1.0.7: title colour, and buttons that follow the corner radius instead of the pill shape.
+    if (/^#[0-9a-fA-F]{3,8}$/.test(look.titleCol || '')) v += '--ydcf-title:' + look.titleCol + ';';
+    if (look.square === true) v += '--ydcf-pill:' + (typeof look.radius === 'number' && look.radius >= 0 && look.radius <= 32 ? Math.round(look.radius) : 12) + 'px;';
     if (v && !BARE) { var old = document.getElementById('ydcf-css-client'); if (old) old.remove(); addCss('ydcf-css-client', '.ydcf{' + v + '}') }
     clear(root);
     var foot = el('p', { cls: 'ydcf-foot' }, [el('a', { href: 'https://yellowdolphins.io/?utm_source=customer_flows&utm_medium=referral', target: '_blank', rel: 'noopener' }, [document.createTextNode('Powered by '), el('b', { text: 'my.YellowDolphins' })])]);
@@ -141,6 +144,7 @@
   applyLook({});
   if (!/^[0-9]{5}-[a-f0-9]{32}$/.test(T)) { fail(DEF[LG].err.none); return }
   // cf-1.0.5: a spinner while the settings load.
+  // cf-1.0.7: --ydcf-title (titles and questions) and --ydcf-pill (button shape); both settable per client.
   // cf-1.0.6: choice chips show a checkbox or radio mark and a short 'pick' hint, so they read as clickable.
   panel.appendChild(el('p', { cls: 'ydcf-intro ydcf-load', 'aria-live': 'polite' }, [el('span', { cls: 'ydcf-spin', 'aria-hidden': 'true' }), el('span', { text: (document.documentElement.lang || '').slice(0, 2) === 'en' ? 'Loading…' : 'Even laden…' })]));
 
