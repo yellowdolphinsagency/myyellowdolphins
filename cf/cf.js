@@ -6,7 +6,7 @@
    Only textContent is used for text from the server. No secrets live here. */
 (function () {
   'use strict';
-  var CF_VER = 'cf-1.0.1';
+  var CF_VER = 'cf-1.0.2';
   var API = 'https://my.yellowdolphins.io/api/cf';
   var root = document.getElementById('ydcf') || document.querySelector('[data-ydcf]');
   if (!root || root.getAttribute('data-ydcf-ready')) return;
@@ -62,7 +62,7 @@
     '.ydcf-btn[disabled]{opacity:.5;cursor:default}' +
     '.ydcf-error{color:var(--ydcf-error);font-size:.92em;min-height:1.4em;margin:0;padding:.6em 0 0}' +
     '.ydcf-check{display:flex;gap:.6em;align-items:flex-start;margin:0;cursor:pointer}.ydcf-check input{margin-top:.3em;width:1.1em;height:1.1em;accent-color:var(--ydcf-accent)}' +
-    '.ydcf-foot{font-size:.78em;opacity:.7;margin:0;padding:14px 0 0}.ydcf-foot a{color:inherit}' +
+    '.ydcf-foot{font-size:.72em;letter-spacing:.01em;opacity:.55;margin:0;padding:22px 0 0;text-align:center}.ydcf-foot a{color:inherit;text-decoration:none}.ydcf-foot a:hover{text-decoration:underline}.ydcf-foot b{font-weight:600}' +
     '.ydcf-actions{padding-top:1.25em}.ydcf :focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     '@media (max-width:480px){.ydcf-actions .ydcf-btn{flex:1 1 auto;text-align:center}}';
   function addCss(id, txt) { if (document.getElementById(id)) return; var s = document.createElement('style'); s.id = id; s.textContent = '@layer ydcf{' + txt + '}'; (document.head || document.documentElement).appendChild(s) }
@@ -71,8 +71,8 @@
 
   var CLS = { btn: attr('data-btn-class'), btn2: attr('data-btn2-class'), input: attr('data-input-class'), title: attr('data-title-class') };
   var DEF = {
-    nl: { err: { x: 'Er ging iets mis. Probeer het later nog eens.', none: 'Open deze pagina via de link in je e-mail.', slow: 'Even te veel pogingen. Probeer het over een minuut opnieuw.', token: 'Deze link hoort bij een andere pagina.', origin: 'Deze pagina is nog niet aangesloten.' }, months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'], foot: 'Cooked up by YellowDolphins, the B2B marketing kitchen.' },
-    en: { err: { x: 'Something went wrong. Please try again later.', none: 'Please open this page from the link in your email.', slow: 'Too many tries. Please try again in a minute.', token: 'This link belongs to another page.', origin: 'This page is not connected yet.' }, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], foot: 'Cooked up by YellowDolphins, the B2B marketing kitchen.' }
+    nl: { err: { x: 'Er ging iets mis. Probeer het later nog eens.', none: 'Open deze pagina via de link in je e-mail.', slow: 'Even te veel pogingen. Probeer het over een minuut opnieuw.', token: 'Deze link hoort bij een andere pagina.', origin: 'Deze pagina is nog niet aangesloten.' }, months: ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'] },
+    en: { err: { x: 'Something went wrong. Please try again later.', none: 'Please open this page from the link in your email.', slow: 'Too many tries. Please try again in a minute.', token: 'This link belongs to another page.', origin: 'This page is not connected yet.' }, months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }
   };
   var LG = (document.documentElement.lang || 'nl').slice(0, 2) === 'en' ? 'en' : 'nl';
 
@@ -104,7 +104,7 @@
     if (typeof look.radius === 'number' && look.radius >= 0 && look.radius <= 32) v += '--ydcf-radius:' + Math.round(look.radius) + 'px;';
     if (v && !BARE) { var old = document.getElementById('ydcf-css-client'); if (old) old.remove(); addCss('ydcf-css-client', '.ydcf{' + v + '}') }
     clear(root);
-    var foot = el('p', { cls: 'ydcf-foot' }, [el('a', { href: 'https://yellowdolphins.io/', target: '_blank', rel: 'noopener', text: DEF[LG].foot })]);
+    var foot = el('p', { cls: 'ydcf-foot' }, [el('a', { href: 'https://yellowdolphins.io/?utm_source=customer_flows&utm_medium=referral', target: '_blank', rel: 'noopener' }, [document.createTextNode('Powered by '), el('b', { text: 'my.YellowDolphins' })])]);
     if (layout === 'split') {
       var aside = el('div', { cls: 'ydcf-aside', 'aria-hidden': look.img ? null : 'true' });
       if (typeof look.img === 'string' && /^https:\/\/[^\s"<>]{4,300}$/.test(look.img)) aside.appendChild(el('img', { src: look.img, alt: look.imgAlt || '', loading: 'lazy', referrerpolicy: 'no-referrer' }));
