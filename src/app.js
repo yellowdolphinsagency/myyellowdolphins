@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.68.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.68.4',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn','rg'];
@@ -396,7 +396,7 @@ function rqNew(done){var ro=!!IMP,P=pop('New request'),f=e('form','ap-rqf');f.no
   post({a:'rqn',s:S,t:t,k:ty.value,n:nd.value||'',x:dx.value.slice(0,3000)},RQHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(!j.ok)throw j.reason||j._st;
    P.close();toast(['Request sent','It’s on our list. We’ll get back to you soon.']);done&&done()}).catch(function(z){if(z=='view')return;say(z=='limit'||z==429?'That is a lot of requests for one day. Send the rest tomorrow, or message us.':z=='bad'||z==400?'Something in the form is not right. Check the fields and try again.':'Sending didn’t work. Try again in a minute.')}).then(function(){sb.disabled=false;sb.textContent='Send request'})};
  ti.focus()}
-function rqMeet(){var P=pop('Book time with Ernst',true),fr=e('iframe','ap-mfr');P.body.append(e('p','ap-muted','Pick a meeting and a time that suit you. The invite lands in your inbox right away.'),fr);
+function rqMeet(){var P=pop('Book time with Ernst',true),fr=e('iframe','ap-mfr');P.body.append(fr);
  P.box.classList.add('ap-meet');fr.src='https://meet.brevo.com/ernst-veen/borderless';fr.title='Book a meeting with Ernst';fr.setAttribute('frameborder','0')}
 function cnNew(done){var ro=!!IMP,P=pop('Request consent',true),f=e('form');f.noValidate=true;P.body.append(f);
  function fld(lab,el,hint){var w=e('div','ap-fld'),id='cn'+Math.random().toString(36).slice(2,8),l=e('label','ap-l',lab);l.htmlFor=el.id=id;w.append(l,el);if(hint)w.append(e('p','ap-hint2',hint));return w}
