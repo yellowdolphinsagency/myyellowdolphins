@@ -11,7 +11,7 @@ w.querySelector('.yc-o').textContent='We open again at 6:00'+loc+'.';d.append(w)
 setInterval(function(){if(!isClosed())location.reload()},60000)}
 function cl503(r){if(r.status!=503)return Promise.resolve(r);return r.clone().text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}if(j.reason=='closed'){showClosed();return new Promise(function(){})}return r})}
 if(isClosed()){showClosed();return}
-var VER='v0.68.2',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
+var VER='v0.68.3',TEHOOK='/api/te',RQHOOK='/api/rq',CNHOOK='/api/cn',VHOOK='/api/v',TKHOOK='/api/t',AHOOK='/api/ap',RHOOK='/api/r',PHOOK='/api/p',HOOK='/api/a',OHOOK='/api/o',UHOOK='/api/u',UPHOOK='/api/up',SK='yd-app-s',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg',S='';
 try{S=sessionStorage.getItem(SK)||''}catch(_){}
 var IMP=null;try{IMP=JSON.parse(sessionStorage.getItem('yd-imp')||'null')}catch(_){}
 var CK=['me','ov','p','apn','use','gp','aw','aph','sub','tk','impl','inv','tkm','rq','cn','rg'];
@@ -368,7 +368,7 @@ function cnCss(){if(document.getElementById('ap-cncss'))return;var st=e('style')
  '.ap-note2{background:var(--bg);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--d-ink2,#3A4352);margin-top:14px}.ap-cnt{font-size:12px;color:var(--mut);margin:4px 0 0}'+
  '.ap-tl{list-style:none;margin:10px 0 0;padding:0}.ap-tl li{position:relative;padding:0 0 14px 22px;font-size:14px}.ap-tl li:before{content:"";position:absolute;left:4px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--navy)}.ap-tl li:after{content:"";position:absolute;left:8px;top:16px;bottom:0;width:2px;background:var(--line)}.ap-tl li:last-child:after{display:none}.ap-tl li.g:before{background:#1E6B3A}.ap-tl li.o:before{background:#F19034}.ap-tl li.r:before{background:#B42318}.ap-tl small{display:block;color:var(--mut);font-size:13px}'+
  '.ap-kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px;margin:8px 0 0}.ap-kv dt{color:var(--mut)}.ap-kv dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}'+
- '.ap-mfr{display:block;width:100%;height:640px;border:0;border-radius:10px;margin-top:10px;background:var(--d-card,#fff)}@media(max-width:600px){.ap-tm.ap-wide .ap-tmg{grid-template-columns:1fr}.ap-mfr{height:560px}}';document.head.append(st)}
+ '.ap-tm.ap-meet{max-width:1040px}.ap-mfr{display:block;width:100%;height:680px;border:0;border-radius:10px;margin-top:10px;background:var(--d-card,#fff)}@media(max-width:600px){.ap-tm.ap-wide .ap-tmg{grid-template-columns:1fr}.ap-mfr{height:560px}}';document.head.append(st)}
 function pop(title,wide){var ov=e('div','ap-vov ap-tmo'),box=e('div','ap-tm'+(wide?' ap-wide':'')),top=e('div','ap-tmh'),cl=e('button','ap-tmx','\u00d7'),body=e('div','ap-tmb');
  cl.type='button';cl.setAttribute('aria-label','Close');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label',title);top.append(e('h2','ap-h2',title),cl);box.append(top,body);ov.append(box);document.body.append(ov);document.body.classList.add('ap-noscroll');cl.focus();
  var P={ov:ov,box:box,body:body,dirty:false,close:function(){document.removeEventListener('keydown',esc);ov.remove();document.body.classList.remove('ap-noscroll')}};function esc(ev){if(ev.key=='Escape')P.close()}
@@ -396,8 +396,8 @@ function rqNew(done){var ro=!!IMP,P=pop('New request'),f=e('form','ap-rqf');f.no
   post({a:'rqn',s:S,t:t,k:ty.value,n:nd.value||'',x:dx.value.slice(0,3000)},RQHOOK).then(json).then(function(j){if(j._st==401){toLogin('Your session has ended. Sign in again.');return}if(!j.ok)throw j.reason||j._st;
    P.close();toast(['Request sent','It’s on our list. We’ll get back to you soon.']);done&&done()}).catch(function(z){if(z=='view')return;say(z=='limit'||z==429?'That is a lot of requests for one day. Send the rest tomorrow, or message us.':z=='bad'||z==400?'Something in the form is not right. Check the fields and try again.':'Sending didn’t work. Try again in a minute.')}).then(function(){sb.disabled=false;sb.textContent='Send request'})};
  ti.focus()}
-function rqMeet(){var P=pop('Book time with Ernst',true),fr=e('iframe','ap-mfr');P.body.append(e('p','ap-muted','Pick a 30-minute slot that suits you. The invite lands in your inbox right away.'),fr);
- fr.src='https://meet.brevo.com/ernst-veen/borderless?l=30-minute-meeting';fr.title='Book a 30-minute meeting';fr.setAttribute('frameborder','0')}
+function rqMeet(){var P=pop('Book time with Ernst',true),fr=e('iframe','ap-mfr');P.body.append(e('p','ap-muted','Pick a meeting and a time that suit you. The invite lands in your inbox right away.'),fr);
+ P.box.classList.add('ap-meet');fr.src='https://meet.brevo.com/ernst-veen/borderless';fr.title='Book a meeting with Ernst';fr.setAttribute('frameborder','0')}
 function cnNew(done){var ro=!!IMP,P=pop('Request consent',true),f=e('form');f.noValidate=true;P.body.append(f);
  function fld(lab,el,hint){var w=e('div','ap-fld'),id='cn'+Math.random().toString(36).slice(2,8),l=e('label','ap-l',lab);l.htmlFor=el.id=id;w.append(l,el);if(hint)w.append(e('p','ap-hint2',hint));return w}
  var em=e('input','ap-in');em.type='email';em.maxLength=120;em.placeholder='name@company.com';em.autocomplete='off';var fd=e('div','ap-found');fd.hidden=true;var w1=fld('Who is in the photo or video?',em);w1.append(fd);
