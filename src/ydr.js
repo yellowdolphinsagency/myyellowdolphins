@@ -310,7 +310,21 @@ function npsTile(){var a=npsAgg(npsM());if(!a.t)return null;return['NPS',npsFmt(
 function npsCards(box){var M=npsM(),a=npsAgg(M),c=card();c.append(e('h2','ap-h2','Net Promoter Score'),e('p','ap-muted','How likely your customers are to recommend you, from the answers in your Marketing CRM. Last 12 months, updated every night.'));
  var g=e('div','ap-kpis');[['NPS',npsFmt(a.s),'Promoters minus detractors'],['Promoters',nf(a.p),'Scored 9 or 10'],['Passives',nf(a.pa),'Scored 7 or 8'],['Detractors',nf(a.d),'Scored 0 to 6']].forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));g.append(t)});c.append(g);
  if(M.length)c.append(table(['Month','Answers','Promoters','Passives','Detractors','NPS'],M.slice().reverse().map(function(m){var x=npsAgg([m]);return[mlab(m),nf(x.t),nf(x.p),nf(x.pa),nf(x.d),npsFmt(x.s)]})));
- c.append(e('p','ap-muted','NPS runs from -100 to +100: the share of promoters minus the share of detractors. Passives count in the total only.'));box.append(c)}
+ var nx=e('p','ap-muted','NPS runs from -100 to +100: the share of promoters minus the share of detractors. Passives count in the total only.');nx.style.marginTop='20px';c.append(nx);box.append(c)}
+function onbM(k){var f=BF&&BF.f&&typeof BF.f=='object'?BF.f:null,o=f&&f[k]&&typeof f[k]=='object'?f[k]:{};return o}
+function last12(){var a=[],d=new Date();d.setDate(1);for(var i=0;i<12;i++){a.push(d.toISOString().slice(0,7));d.setMonth(d.getMonth()-1)}return a}
+function onbHas(){var A=onbM('ONBOARDING_AT');return last12().some(function(m){return +A[m]>0})}
+function csHas(){var CS=BF&&BF.cs&&typeof BF.cs=='object'?BF.cs:null;return !!CS&&last12().some(function(m){return CS[m]&&+CS[m].n>0})}
+function onbCard(box){if(!onbHas())return;var A=onbM('ONBOARDING_AT'),Dn=onbM('ONBOARDING_DONE_AT'),M=last12(),s=0,d=0;M.forEach(function(m){s+=+A[m]||0;d+=+Dn[m]||0});var c=card();
+ c.append(e('h2','ap-h2','Onboarding'),e('p','ap-muted','New customers get a short welcome in steps after the deal. Their answers go straight into your Marketing CRM. Last 12 months, updated every night.'));
+ var g=e('div','ap-kpis');[['Invited',nf(s),'Got the welcome'],['Completed',nf(d),'Finished every step'],['Completion rate',s?Math.round(d/s*100)+'%':'·','Completed of invited']].forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));g.append(t)});c.append(g);
+ c.append(table(['Month','Invited','Completed'],M.filter(function(m){return +A[m]||+Dn[m]}).map(function(m){return[mlab(m),nf(+A[m]||0),nf(+Dn[m]||0)]})));box.append(c)}
+function regCards(box){onbCard(box);if(npsTile())npsCards(box);csCard(box)}
+function csCard(box){var CS=BF&&BF.cs&&typeof BF.cs=='object'?BF.cs:null;if(!CS)return;var M=Object.keys(CS).filter(function(m){return /^\d{4}-\d{2}$/.test(m)}).sort().slice(-12),n=0,v=0;M.forEach(function(m){n+=+(CS[m]&&CS[m].n)||0;v+=+(CS[m]&&CS[m].s)||0});if(!n)return;
+ var avg=function(sn,sv){return sn?(sv/sn).toFixed(1).replace(/\.0$/,''):'·'},c=card();c.append(e('h2','ap-h2','Project score'),e('p','ap-muted','How satisfied customers were after a delivered project, from 1 to 5. Last 12 months, updated every night.'));
+ var g=e('div','ap-kpis');[['Average',avg(n,v)+' / 5','All answers'],['Answers',nf(n),'Last 12 months']].forEach(function(x){var t=e('div','ap-tile');t.append(e('span',null,x[0]),e('b',null,x[1]),e('span','ap-tsub',x[2]));g.append(t)});c.append(g);
+ c.append(table(['Month','Answers','Average'],M.slice().reverse().filter(function(m){return +(CS[m]&&CS[m].n)}).map(function(m){return[mlab(m),nf(+CS[m].n),avg(+CS[m].n,+CS[m].s)+' / 5']})));
+ var nx=e('p','ap-muted','Customers get this question after every project you mark as delivered under Requests › Project delivered.');nx.style.marginTop='20px';c.append(nx);box.append(c)}
 function mlTile(){if(!mlOk(ML))return null;var M=mlMon();if(!M.length)return null;var L=M[M.length-1],P=M.length>1?M[M.length-2]:null,a=mlGet(L,'all'),p=P?mlGet(P,'all'):null;
  return['Email clicks',nf(a.uc),(a.d?pctv(rt(a.uc,a.d))+' click rate · ':'')+(a.nc-a.u>=0?'+':'')+nf(a.nc-a.u)+' net contacts','mail','See mailing']}
 function mailCards(){sCss();mlCss();var out=[],M=mlMon(),c=card();
@@ -520,7 +534,7 @@ function vResults(){head('Results','Your results','What we measure for you, upda
  ovData().then(function(j){
   if(!j.pub){var n=card();n.append(e('h2','ap-h2','Your results'),e('p','ap-muted','Your results land here as soon as we serve them up.'));box.replaceChildren(n);return}
   setOv(j);var sb=fromMon(j.mon,j.pi,j.sb),ms=months(j),src=j.src||{},soc=!!(src.pb||src.hr||j.hrc||j.hr);
-  var T=[['brief','Briefing'],['funnel','Funnel']];if(j.sa&&typeof j.sa=='object'&&Array.isArray(j.sa.m))T.push(['act','Activities']);if(soc||j.sig||SE||ML)T.push(['ch','Channels']);if(j.ev&&typeof j.ev=='object'&&arr(j.ev.ev).length)T.push(['ev','Events']);if(npsTile())T.push(['nps','NPS']);if(histData||(canCn&&canCn()))T.push(['appr','History']);
+  var T=[['brief','Briefing'],['funnel','Funnel']];if(j.sa&&typeof j.sa=='object'&&Array.isArray(j.sa.m))T.push(['act','Activities']);if(soc||j.sig||SE||ML)T.push(['ch','Channels']);if(j.ev&&typeof j.ev=='object'&&arr(j.ev.ev).length)T.push(['ev','Events']);if(npsTile()||onbHas()||csHas())T.push(['nps','Regulars']);if(histData||(canCn&&canCn()))T.push(['appr','History']);
   var h0=(location.hash||'').slice(1);if(h0=='use'){location.replace('/app/me#subscription');return}if(/^(social|sig|signals|search|mail|mailing|ga|analytics)$/.test(h0)){CHS=h0=='signals'?'sig':h0=='mailing'?'mail':h0=='analytics'?'ga':h0;h0='ch'}if(h0=='month'||h0=='week'||h0=='pipe')h0='funnel';if(h0=='sales'||h0=='activities')h0='act';if(h0=='def')h0='funnel';if(h0=='events')h0='ev';if(h0&&T.some(function(t){return t[0]==h0}))RTAB=h0;if(!T.some(function(t){return t[0]==RTAB}))RTAB='brief';
   function go(t,m){RTAB=t;FSTART=m==null?null:m;try{history.replaceState(null,'','#'+t)}catch(_){}draw();window.scrollTo(0,0)}
   function draw(){bar.replaceChildren();T.forEach(function(t){var b=tIco(e('button','ap-tb'+(RTAB==t[0]?' on':''),t[1]),t[0]);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',RTAB==t[0]?'true':'false');b.onclick=function(){go(t[0])};bar.append(b)});
@@ -530,7 +544,7 @@ function vResults(){head('Results','Your results','What we measure for you, upda
    else if(RTAB=='ch')chCard(j,box,soc,src,ms,go);
    else if(RTAB=='ev')evCards(j.ev,box);
    else if(RTAB=='act'){var sac=salesCard(j.sa);if(sac)box.append(sac)}
-   else if(RTAB=='nps')npsCards(box);
+   else if(RTAB=='nps')regCards(box);
    else if(RTAB=='appr')apprCard(box);
    var dx=defCard(soc,RTAB=='ch'?CHS:RTAB);if(dx){var lc=box.lastElementChild;if(lc&&lc.classList.contains('ap-card'))lc.append(dx);else{var n2=card();n2.append(dx);box.append(n2)}}FSTART=null}
   draw()}).catch(function(x){if(x!='auth')box.replaceChildren(e('p','ap-muted','We couldn’t fetch your results just now. Reload the page, or try again in a few minutes.'))})}
