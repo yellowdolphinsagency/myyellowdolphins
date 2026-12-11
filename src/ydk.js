@@ -1,4 +1,4 @@
-// v0.66.2 Pairs well with: pick dishes by name (type or choose), shown as chips. v0.66.1 Brevo options typed as a label (Engine Core) are stored as their key (engine_core). v0.65.0 Formats per dish in the catalog editor. v0.64.0 Kitchen › Today (needs you), Clients, Sprint plans, Menu and Boxes: the catalog behind the Menu, the sprint plan and Add to my sprint.
+// v0.69.0 Kitchen › Terms: one versioned Terms & Conditions document (draft, publish as vN, fingerprint), records tc_d, tc_i and tc_vN. v0.66.2 Pairs well with: pick dishes by name (type or choose), shown as chips. v0.66.1 Brevo options typed as a label (Engine Core) are stored as their key (engine_core). v0.65.0 Formats per dish in the catalog editor. v0.64.0 Kitchen › Today (needs you), Clients, Sprint plans, Menu and Boxes: the catalog behind the Menu, the sprint plan and Add to my sprint.
 // Draft and live live in data store records cat_d and cat_v (Portal Approvals, action sps with ct). Only MYYLD_ADMIN.
 window.YDK=function(H){var e=H.e,card=H.card,call=H.call,toast=H.toast;
 var G=H.G||[],DEF=H.D||[],BXD=[['curious','Curious',10,0,1000,0,1000,0],['craft','Craft',20,2,2000,0,2000,0],['charge','Charge',30,3,3000,0,2000,0],['create','Create',40,4,4000,5,2000,0],['connect','Connect',70,7,7000,10,2000,0],['commit','Commit',100,0,0,15,2000,1]];
@@ -155,5 +155,38 @@ function clients(box,go){ovCss();box.replaceChildren(e('p','ap-muted','Loading�
    row.onclick=tog;row.onkeydown=function(ev){if(ev.key=='Enter'||ev.key==' '){ev.preventDefault();tog()}};if(op&&op==r.c){op='';setTimeout(function(){tog();row.scrollIntoView({block:'center'})})}});
   t.append(th,bd);sc.replaceChildren(t);if(!bd.firstChild)sc.append(e('p','ap-muted','No client matches.'))}
  qi.oninput=function(){q=qi.value.trim().toLowerCase();draw()};sl.onchange=function(){only=+sl.value;draw()};draw()}).catch(function(z){if(z=='auth')return;box.replaceChildren(e('p','ap-muted',z=='denied'?'Only kitchen staff can open this page.':'We couldn’t fetch the clients just now. Reload the page, or try again in a few minutes.'))})}
-function tabs(cur,go){css();var n=e('nav','kc-tabs');n.setAttribute('aria-label','Kitchen sections');[['today','Today'],['clients','Clients'],['sprints','Sprint plans'],['menu','Menu'],['boxes','Boxes']].forEach(function(t){var a=e('a','kc-tab',t[1]);a.href='#'+(t[0]=='today'?'':t[0]);if(t[0]==cur)a.setAttribute('aria-current','page');a.onclick=function(ev){ev.preventDefault();history.replaceState(null,'',t[0]=='today'?location.pathname:'#'+t[0]);go()};n.append(a)});return n}
-return{tabs:tabs,menu:menu,boxes:boxes,clients:clients,needs:needs}};
+function terms(box){css();var T={draft:null,idx:[],live:null,base:''};
+ function tq(o){return call(Object.assign({a:'sps'},o)).then(function(j){if(!j||j.reason=='view')throw 'view';if(!j.ok)throw j.reason||j._st||'err';return j})}
+ function terr(z){if(z=='auth'||z=='view')return;toast(['That didn’t work out',z=='denied'?'Only kitchen staff can change the terms.':z=='short'?'The text is too short to be the terms.':z=='note'?'Add a short note on what changed.':z=='same'?'This text is the same as the live version.':z=='none'?'There is no draft to publish.':z=='size'?'The text is too long to save in one go.':'Try again in a moment.'])}
+ function sh(h){return h?String(h).slice(0,8)+'…'+String(h).slice(-4):''}
+ function set(j){T.draft=j.draft||null;T.idx=Array.isArray(j.idx)?j.idx:[];T.live=j.live||null}
+ function dashes(s){return (String(s).match(/[–—]/g)||[]).length}
+ function draw(){box.replaceChildren();var L=T.live,D=T.draft,nv=(L?+L.v:0)+1;
+  var b=e('section','kc-bar'),l=e('div');l.append(e('small',null,L?'Live for signing':'Not published yet'),e('span',null,L?'Terms & Conditions v'+L.v+' · '+day(L.at)+' · '+(L.by||'')+' · '+sh(L.h):'Nothing can be signed until you publish version 1.'));
+  var a=e('div','kc-acts');a.append(e('span','kc-chip',D?'Draft saved · '+day(D.at):'No draft'));b.append(l,a);box.append(b);
+  var w=e('div','kc-ed'),f=e('div','kc-form'),s=e('div','kc-side');w.append(f,s);box.append(w);
+  var c=card();c.append(e('h2','ap-h2',D?'Draft for version '+nv:L?'Start a new version':'Version 1'));
+  c.append(e('p','ap-muted','One document: Terms & Conditions, with the data processing terms, the SLA and the order terms. Keep {{client_legal_name}}, {{client_registration_number}} and {{contract_signer_name}} as they are: they are filled in from the company data at signing.'));
+  var f1=e('label','kc-f','Text (plain, what clients read and sign)'),ta=e('textarea');ta.rows=24;ta.spellcheck=true;ta.style.fontSize='13px';ta.style.lineHeight='20px';ta.value=D?D.t:T.base;f1.append(ta);
+  var f2=e('label','kc-f','What changed (for the history)'),nt=e('input');nt.maxLength=200;nt.placeholder='For example: invoicing once a month for orders';nt.value=D&&D.nt||'';f2.append(nt);
+  var info=e('p','ap-muted');info.setAttribute('aria-live','polite');
+  function chk(){var n=dashes(ta.value),k=ta.value.length;info.textContent=k.toLocaleString('en-GB')+' characters'+(n?' · '+n+' long dash'+(n==1?'':'es')+' to replace':'')+(k>28000?' · close to the limit of 30,000':'')}
+  ta.oninput=nt.oninput=function(){chk();pb.disabled=true;pb.title='Save the draft first'};chk();
+  var bs=e('div','kc-btns'),sv=e('button','ap-btn','Save draft'),pb=e('button','ap-btn ap-ghost','Publish as v'+nv),dx=e('button','ap-btn ap-ghost','Discard draft');sv.type=pb.type=dx.type='button';pb.disabled=!D;dx.hidden=!D;
+  sv.onclick=function(){var x=JSON.stringify({t:ta.value,nt:nt.value});if(x.length>30000){terr('size');return}sv.disabled=true;tq({ct:'ts',x:x}).then(function(j){set(j);toast(['Draft saved','Publish it when it is ready to be signed.']);draw()}).catch(function(z){sv.disabled=false;terr(z)})};
+  dx.onclick=function(){if(!confirm('Throw away the draft?'))return;dx.disabled=true;tq({ct:'tx'}).then(function(j){set(j);return base()}).then(draw).catch(function(z){dx.disabled=false;terr(z)})};
+  pb.onclick=function(){var old=box.querySelector('.kc-pub');if(old){old.remove();return}var p=e('section','kc-pub');p.append(e('h2','ap-h2','Publish Terms & Conditions v'+nv),e('p','ap-muted','A published version never changes. From now on clients sign this text, with its date and fingerprint. Earlier signatures keep pointing to the version they signed.'));
+   if(dashes(D.t))p.append(e('div','kc-warn','The text still has long dashes. Publish anyway, or replace them first and save the draft again.'));
+   var bb=e('div','kc-btns'),go=e('button','ap-btn','Publish version '+nv),cx=e('button','ap-btn ap-ghost','Not yet');go.type=cx.type='button';cx.onclick=function(){p.remove()};
+   go.onclick=function(){go.disabled=true;tq({ct:'tp',nt:nt.value}).then(function(j){set(j);toast(['Published','Terms & Conditions v'+j.v+' can be signed now.']);return base()}).then(draw).catch(function(z){go.disabled=false;terr(z)})};bb.append(go,cx);p.append(bb);box.querySelector('.kc-bar').after(p);go.focus()};
+  bs.append(sv,pb,dx);c.append(f1,info,f2,bs);f.append(c);
+  var h=card();h.append(e('h2','ap-h2','Versions'));if(!T.idx.length)h.append(e('p','ap-muted','No published versions yet.'));
+  T.idx.forEach(function(v){var r=e('div','kc-tile'),t=e('b',null,'v'+v.v+(L&&+L.v==+v.v?' · live':'')),m=e('span',null,day(v.at)+' · '+(v.by||'')),n=e('span',null,v.nt||''),fp=e('em',null,'Fingerprint '+sh(v.h)),vb=e('button','kc-lk','Read this version');vb.type='button';
+   vb.onclick=function(){vb.disabled=true;tq({ct:'tv',n:String(v.v)}).then(function(j){vb.remove();var ro=e('textarea');ro.readOnly=true;ro.rows=12;ro.value=j.ver&&j.ver.t||'';ro.style.cssText='font:inherit;font-size:13px;line-height:20px;width:100%;box-sizing:border-box;border:1px solid var(--d-line2,#C9CFD8);border-radius:10px;padding:10px 12px';r.append(ro)}).catch(function(z){vb.disabled=false;terr(z)})};
+   r.append(t,m,n,fp,vb);h.append(r)});
+  s.append(h)}
+ function base(){T.base='';if(T.draft||!T.live)return Promise.resolve();return tq({ct:'tv',n:String(T.live.v)}).then(function(j){T.base=j.ver&&j.ver.t||''}).catch(function(){})}
+ box.replaceChildren(e('p','ap-muted','Loading…'));
+ tq({ct:'tg'}).then(function(j){set(j);return base()}).then(draw).catch(function(z){box.replaceChildren(e('p','ap-muted',z=='denied'?'Only kitchen staff can open the terms.':'We couldn’t fetch the terms just now. Reload the page, or try again in a few minutes.'))})}
+function tabs(cur,go){css();var n=e('nav','kc-tabs');n.setAttribute('aria-label','Kitchen sections');[['today','Today'],['clients','Clients'],['sprints','Sprint plans'],['menu','Menu'],['boxes','Boxes'],['terms','Terms']].forEach(function(t){var a=e('a','kc-tab',t[1]);a.href='#'+(t[0]=='today'?'':t[0]);if(t[0]==cur)a.setAttribute('aria-current','page');a.onclick=function(ev){ev.preventDefault();history.replaceState(null,'',t[0]=='today'?location.pathname:'#'+t[0]);go()};n.append(a)});return n}
+return{tabs:tabs,menu:menu,boxes:boxes,terms:terms,clients:clients,needs:needs}};
