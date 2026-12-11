@@ -1,10 +1,10 @@
 // my.YellowDolphins signing page (public, one-time link). Footer script of Webflow page /app/sign. No bundle, no session: a 64-hex token from the link.
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
-var HOOK='/api/sg',TK='yd-sg-t',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d7a5_logo-black.svg';
+var HOOK='/api/sg',TK='yd-sg-t',LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d99d_yellowdolphins-logo.png';
 function e(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
-var css="html,body{margin:0;background:#F4F5F7}#yd-sg{min-height:100vh;display:flex;justify-content:center;padding:28px 16px 40px;box-sizing:border-box;font-family:'Open Sans',Arial,sans-serif;color:#141414}#yd-sg *{box-sizing:border-box}"+
-".sg-card{width:100%;max-width:760px;background:#fff;border:1px solid #E3E6EB;border-radius:16px;overflow:hidden;align-self:flex-start}.sg-top{background:#1D335B;color:#fff;padding:24px 24px 22px}.sg-kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FEC800}"+
+var css="html,body{margin:0;background:#F4F5F7}#yd-sg{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;box-sizing:border-box;font-family:'Open Sans',Arial,sans-serif;color:#141414}#yd-sg *{box-sizing:border-box}"+
+".sg-logo{display:block;height:44px;width:auto;max-width:260px;margin:4px auto 22px}.sg-card{width:100%;max-width:760px;background:#fff;border:1px solid #E3E6EB;border-radius:16px;overflow:hidden;align-self:flex-start}.sg-top{background:#1D335B;color:#fff;padding:24px 24px 22px}.sg-kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FEC800}"+
 ".sg-h1{margin:8px 0 0;font-family:'Bebas Neue',Arial,sans-serif;font-weight:400;font-size:44px;line-height:1}.sg-body{padding:22px 24px 26px;display:grid;gap:18px}.sg-p{margin:0;font-size:16px;line-height:26px;color:#333}"+
 ".sg-box{background:#F4F5F7;border-radius:12px;padding:14px 16px}.sg-box h2{margin:0 0 8px;font-size:15px}.sg-box ul{margin:0;padding:0 0 0 18px;font-size:15px;line-height:24px}"+
 ".sg-tl{display:block;font-weight:700;font-size:14px;margin:0 0 6px}.sg-terms{width:100%;height:320px;resize:vertical;border:1px solid #C9CED6;border-radius:10px;padding:12px 14px;font:13px/20px 'Open Sans',Arial,sans-serif;color:#333;background:#FAFBFC}"+
@@ -23,8 +23,8 @@ function isClosed(){try{var o={};new Intl.DateTimeFormat('en-GB',{timeZone:'Euro
 var TM=/^#?([a-fA-F0-9]{64})/.exec(location.hash||''),T=TM?TM[1].toLowerCase():'';if(/^[a-f0-9]{64}$/.test(T)){try{sessionStorage.setItem(TK,T)}catch(_){}}else{try{T=sessionStorage.getItem(TK)||''}catch(_){T=''}}
 try{if(location.hash||location.search)history.replaceState(null,'','/app/sign')}catch(_){}
 function post(b){b.t=T;return fetch(HOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t)}catch(_){}j._st=r.status;return j})})}
-function shell(){var c=e('div','sg-card');W.replaceChildren(c);return c}
-function pw(c){var p=e('p','sg-pw'),i=e('img'),a=e('a',null,'YellowDolphins Agency B.V.');i.src=LOGO;i.alt='';i.width=32;i.height=32;a.href='https://www.yellowdolphins.io';a.target='_blank';a.rel='noopener';p.append(i,document.createTextNode('Proudly powered by '),a);c.append(p)}
+function shell(){var c=e('div','sg-card'),lg=e('img','sg-logo');lg.src=LOGO;lg.alt='YellowDolphins';lg.height=44;W.replaceChildren(lg,c);return c}
+function pw(c){var p=e('p','sg-pw'),a=e('a',null,'YellowDolphins Agency B.V.');a.href='https://www.yellowdolphins.io';a.target='_blank';a.rel='noopener';p.append(document.createTextNode('Proudly powered by '),a);c.append(p)}
 function msg(ic,cls,h,p){var c=shell(),d=e('div','sg-done');d.append(e('div','sg-ic '+cls,ic),e('h1','sg-h1',h));(Array.isArray(p)?p:[p]).forEach(function(t){d.append(e('p','sg-p',t))});c.append(d);pw(c);document.title='Sign \u00b7 my.YellowDolphins'}
 function when(s){var d=new Date(s);if(!s||isNaN(d))return'';try{return d.toLocaleString('en-GB',{timeZone:'Europe/Amsterdam',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(_){return d.toLocaleString()}}
 function day(s){var d=new Date(s);if(!s||isNaN(d))return'';try{return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}catch(_){return''}}
