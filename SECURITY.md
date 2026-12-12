@@ -32,10 +32,12 @@ Helpful details:
 
 ## Scope
 
+This policy covers my.YellowDolphins only. The full responsible disclosure policy is at https://my.yellowdolphins.io/responsible-disclosure
+
 In scope:
 
 1. https://my.yellowdolphins.io (portal and its /api)
-2. https://www.yellowdolphins.io and https://yellowdolphins.io
+2. The public signing and consent pages of my.yellowdolphins.io
 3. The Customer Flows script served under /cf
 4. The code in this repository
 
@@ -43,15 +45,16 @@ Out of scope:
 
 1. Denial of service, load or volumetric testing
 2. Social engineering, phishing or physical attacks
-3. Vulnerabilities in third-party platforms we use; please report those to the vendor
-4. Findings without a demonstrated impact, such as missing headers on static pages, banner disclosure or clickjacking on pages without sensitive actions
-5. Automated scanner output that has not been verified
+3. Our marketing website (www.yellowdolphins.io) and our clients' own websites
+4. Vulnerabilities in third-party platforms we use; please report those to the vendor
+5. Findings without a demonstrated impact, such as missing headers on static pages, banner disclosure or clickjacking on pages without sensitive actions
+6. Automated scanner output that has not been verified
 
 ## Testing rules
 
 1. Use only your own accounts and data.
 2. Do not access, change or delete data of other users. If you reach it by accident, stop and tell us.
-3. Do not degrade the service for others.
+3. Do not degrade the service for others, and request only a few sign-in or signing codes (each one is a real email or text message).
 4. Give us reasonable time to fix the issue before you disclose it publicly.
 
 ## Safe harbor
