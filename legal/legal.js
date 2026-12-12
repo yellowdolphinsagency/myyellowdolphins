@@ -1,4 +1,4 @@
-// my.YellowDolphins legal pages (public): renders window.YD_LEGAL (set by a data file such as legal/tc-v2.js) in the house style. Static, no API calls.
+// my.YellowDolphins legal pages (public): renders window.YD_LEGAL (set by a data file such as legal/tc-v2.js) in the house style. The Terms & Conditions page also reads the latest published version from /api/tc.
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
 var D=window.YD_LEGAL||null,LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d99d_yellowdolphins-logo.png';
@@ -18,10 +18,11 @@ var W=e('div');W.id='yd-lg';R.replaceChildren(W);
 var lg=e('img','lg-logo');lg.src=LOGO;lg.alt='YellowDolphins';lg.height=44;
 var c=e('div','lg-card');W.append(lg,c);
 function day(s){var d=new Date(s);if(!s||isNaN(d))return'';try{return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Amsterdam'})}catch(_){return''}}
-if(!D||typeof D.t!='string'){var t0=e('div','lg-top');t0.append(e('h1','lg-h1','Not available'),e('p','lg-meta','This page could not load. Try again in a few minutes.'));c.append(t0);return}
-document.title=String(D.title||'Legal')+' · my.YellowDolphins';
-var top=e('div','lg-top');top.append(e('p','lg-kick','my.YellowDolphins · Legal'),e('h1','lg-h1',String(D.title||'')));
-var meta='Version '+D.v+(D.at?' · '+day(D.at):'');if(D.h)meta+=' · fingerprint '+String(D.h).slice(0,12)+'…'+String(D.h).slice(-8);top.append(e('p','lg-meta',meta));c.append(top);
+function draw(D){c.replaceChildren();
+if(!D||typeof D.t!='string'){c.replaceChildren();var t0=e('div','lg-top');t0.append(e('h1','lg-h1','Not available'),e('p','lg-meta','This page could not load. Try again in a few minutes.'));c.append(t0);return}
+document.title=String(D.title||'Legal')+' \u00b7 my.YellowDolphins';
+var top=e('div','lg-top');top.append(e('p','lg-kick','my.YellowDolphins \u00b7 Legal'),e('h1','lg-h1',String(D.title||'')));
+var meta='Version '+D.v+(D.at?' \u00b7 '+day(D.at):'');if(D.h)meta+=' \u00b7 fingerprint '+String(D.h).slice(0,12)+'\u2026'+String(D.h).slice(-8);top.append(e('p','lg-meta',meta));c.append(top);
 if(D.draft)c.append(e('p','lg-draft','Concept for review. Not published as our policy yet.'));
 var b=e('div','lg-body');c.append(b);
 // The text keeps the plain layout of the source: ==== banner lines, ---- around a numbered chapter title, "1.1  text" clauses and "- " bullets.
@@ -35,5 +36,9 @@ for(;i<L.length;i++){var s=L[i].replace(/\s+$/,'');
  if(!s.trim()){ul=null;continue}
  if(/^- /.test(s)){if(!ul){ul=e('ul','lg-ul');host().append(ul)}ul.append(e('li',null,s.slice(2)));continue}
  para(s.trim())}
-var pw=e('p','lg-pw');pw.append(document.createTextNode('my.YellowDolphins by YellowDolphins Agency B.V. · '),a('Terms & Conditions','/legal/terms-conditions'),document.createTextNode(' · '),a('Privacy notice','/legal/privacy-policy'),document.createTextNode(' · '),a('Responsible disclosure','/legal/responsible-disclosure'));c.append(pw);
+var pw=e('p','lg-pw');pw.append(document.createTextNode('my.YellowDolphins by YellowDolphins Agency B.V. \u00b7 '),a('Terms & Conditions','/legal/terms-conditions'),document.createTextNode(' \u00b7 '),a('Privacy notice','/legal/privacy-policy'),document.createTextNode(' \u00b7 '),a('Responsible disclosure','/legal/responsible-disclosure'));c.append(pw);
+}
+draw(D);
+// Terms & Conditions: show the latest published version from the API when it answers; the static copy stays as fallback (also during the night).
+if(D&&D.kind==='tc'){try{fetch('/api/tc',{method:'GET',credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.ok&&typeof j.t=='string'&&j.kind==='tc'&&+j.v>=+(D.v||0)){draw(j)}}).catch(function(){})}catch(_){}}
 })();
