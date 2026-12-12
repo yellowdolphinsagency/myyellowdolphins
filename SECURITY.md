@@ -32,7 +32,7 @@ Helpful details:
 
 ## Scope
 
-This policy covers my.YellowDolphins only. The full responsible disclosure policy is at https://my.yellowdolphins.io/responsible-disclosure
+This policy covers my.YellowDolphins only. The full responsible disclosure policy is at https://my.yellowdolphins.io/legal/responsible-disclosure
 
 In scope:
 

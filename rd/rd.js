@@ -1,4 +1,4 @@
-// my.YellowDolphins responsible disclosure page (public). Footer script of Webflow page /responsible-disclosure. Static text, no API calls.
+// my.YellowDolphins responsible disclosure page (public). Footer script of Webflow page /legal/responsible-disclosure. Static text, no API calls.
 (function(){
 if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.self.location.href}catch(_){}return}
 var LOGO='https://cdn.prod.website-files.com/6b12e5defe3a71ad01b8d775/6b12e5defe3a71ad01b8d99d_yellowdolphins-logo.png',GH='https://github.com/yellowdolphinsagency/myyellowdolphins/security/advisories/new',ST='https://my.yellowdolphins.io/.well-known/security.txt';
