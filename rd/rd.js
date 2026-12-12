@@ -37,7 +37,8 @@ two.append(box('What we ask of you',[
  'We aim to fix critical and high issues within 30 days.',
  'We take no legal action against you when you follow these rules in good faith.',
  'We treat your report and your details as confidential. Reporting under a pseudonym is fine.',
- 'We tell you when the fix is live and, if you want, credit you by name.'
+ 'We tell you when the fix is live and, if you want, credit you by name.',
+ 'We reward every new, valid report: at least a \u20ac50 gift voucher.'
 ]));
 b.append(sec('The ground rules',['These rules cover my.YellowDolphins only. They are based on the common responsible disclosure approach used across the Dutch security community, rewritten in our own words.',two]));
 b.append(sec('What is in scope',[ol([
@@ -50,7 +51,8 @@ b.append(sec('How to report',[ol([
  ['Report privately through ',a('GitHub private vulnerability reporting',GH),'.'],
  ['No GitHub account? Use the contact in our ',a('security.txt',ST),'.']
 ]),'Please do not open a public issue or post about it before we have fixed it.']));
-b.append(sec('Take the credit',['We do not run a paid bug bounty program. We are grateful for every report and happy to credit you publicly. Once the fix is live, we would like to agree with you on what we publish and when.']));
+b.append(sec('A reward on the house',['Every valid report of a vulnerability we did not know about yet earns a reward. How much depends on the severity and the quality of your report, with a minimum of a \u20ac50 gift voucher. Only the first report of an issue counts, and only when you followed the ground rules above.']));
+b.append(sec('Take the credit',['We are grateful for every report and happy to credit you publicly. Once the fix is live, we would like to agree with you on what we publish and when.']));
 c.append(top,b);
 var pw=e('p','rd-pw');pw.append(document.createTextNode('my.YellowDolphins by '),a('YellowDolphins Agency B.V.','https://www.yellowdolphins.io'));c.append(pw);
 W.append(lg,c);

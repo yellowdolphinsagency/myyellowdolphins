@@ -63,4 +63,4 @@ If you act in good faith and follow this policy, we will not take legal action a
 
 ## Bounty
 
-We do not run a paid bug bounty program. We are grateful for every report and happy to credit you publicly.
+We reward every valid report of a vulnerability we did not know about yet. The reward depends on the severity and the quality of the report, with a minimum of a EUR 50 gift voucher. Only the first report of an issue counts, and only when you followed this policy. We are grateful for every report and happy to credit you publicly.
